@@ -76,6 +76,15 @@ Against **Gin** and **Echo**, Fiber is the performance-first option: fasthttp gi
 - Keep handler structs and shared state goroutine-safe; copy the context before goroutines and never retain `c` values after returning.
 - Test with `app.Test(req, -1)` for integration paths; measure real throughput against Gin/Echo before assuming a performance win.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Go with modules. Fiber v2.52 requires Go 1.21+; Fiber v3 requires a newer toolchain (Go 1.24+ — verify the `go` directive of the tag you use). Standard `go build`/`go test`; no code generation.
+- **Framework pieces:** `github.com/gofiber/fiber/v2` (or `/v3`) pulls in `valyala/fasthttp`; WebSocket support is a separate module (`github.com/gofiber/contrib/websocket`), templates via `gofiber/template/*`, validation via a `StructValidator` adapter around `go-playground/validator`; middleware ships in-repo under `middleware/*`. No ORM.
+- **External services:** none required by Fiber itself. A typical stack adds PostgreSQL/MySQL through `pgx`/GORM; Redis and Kafka only if needed.
+- **Machine (dev):** 1–2 GB RAM; disk: shared Go module cache plus a ~15–25 MB binary.
+- **Machine (prod):** baseline RSS is low (tens of MB), but fasthttp buffers request/response bodies per connection — size with `BodyLimit`, `Concurrency`, and in-flight connection count in mind; 64–256 MB containers are typical, 0.1–0.5 vCPU for small APIs. `GOMEMLIMIT` helps keep GC within the container limit.
+- **OS / arch:** cross-compiles to Linux, macOS, Windows (x64/arm64); static pure-Go builds (`CGO_ENABLED=0`). `Prefork: true` relies on `SO_REUSEPORT`, so it works on Linux/macOS but not Windows; HTTP/2 is not supported by fasthttp.
+
 ## Related notes
 
 - `frameworks/go/fiber/syntax.md` — v2 code, v3 deltas, cheat sheet, pitfalls.

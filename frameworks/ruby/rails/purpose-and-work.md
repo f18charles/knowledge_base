@@ -70,6 +70,14 @@ A Rails app runs as processes: Puma web workers plus `bin/jobs` Solid Queue work
 
 Rails is the heavy, batteries-included end of the Ruby spectrum: Sinatra is a minimal routing DSL, Roda focuses on routing performance and a plugin tree, Hanami 2 offers a cleaner, more modular architecture with dry-rb, and Grape is a DSL for API-only endpoints. Rails trades architectural freedom for defaults and ecosystem; choose it when those defaults match a typical CRUD/SaaS product.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Ruby 3.2+ (Rails 8.0/8.1 gemspecs require `>= 3.2.0`), Bundler, RubyGems, Git. Rails is a metagem over ~12 framework gems — `railties`, `actionpack`, `activerecord`, `activesupport`, `actionview`, `actionmailer`, `activejob`, `actioncable`, `activestorage`, `actionmailbox`, `actiontext` — plus `propshaft`, `puma`, `bootsnap`, `importmap-rails`/`turbo-rails`/`stimulus-rails`, `solid_queue`/`solid_cache`/`solid_cable`, and `kamal`/`thruster` for deploys.
+- **Database and services:** PostgreSQL (or MySQL/SQLite) is the only required backing service for a Rails 8 default app; Solid Queue/Cache/Cable store jobs, cache, and WebSocket messages in the database, so Redis is not required. Redis is needed only if you swap in Sidekiq/Redis Action Cable adapters or a Redis cache store.
+- **Native build prerequisites:** C toolchain and libpq headers for `pg` (PostgreSQL client libs); libxml2/libxslt if `nokogiri` builds from source; SQLite dev libs if precompiled gems are unavailable; `libvips` for `image_processing`/Active Storage variants. Node.js is only needed when you opt into JS bundling (`jsbundling-rails`/esbuild); import maps and Propshaft need no Node.
+- **Machine requirements (practical, workload-dependent):** each Puma worker is a full Ruby process, typically ~150–400 MB RSS for a mid-sized app. A 16 GB / 4+ core laptop is comfortable (8 GB minimum); a small production deployment starts around 2 vCPU / 2 GB for the app plus the database, scaling by adding Puma workers or containers. Disk: ~1 GB for app + gems, plus database and log growth.
+- **Operating system and architecture:** macOS and Linux are the first-class dev/deploy platforms. On Windows use WSL2 (the Rails installer and `pg` native gems assume a Unix-like toolchain) or Docker. Deploys target Linux containers on amd64 or arm64 (Kamal, Docker).
+
 ## Related notes
 
 - `frameworks/ruby/rails/syntax.md`

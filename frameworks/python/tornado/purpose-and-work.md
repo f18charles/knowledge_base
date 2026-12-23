@@ -68,6 +68,16 @@ A Tornado service is just a Python process running an event loop with its own HT
 
 Against **Starlette/FastAPI**, Tornado is the older, more self-contained asyncio stack: it brings its own server and client and a per-request handler class, while Starlette defines the ASGI standard, has richer middleware/typing hooks, and connects to the broader ASGI server and ecosystem (and FastAPI adds validation, DI, and OpenAPI). Against **Flask/Django**, Tornado is async-native with WebSockets built in but has none of their ORM, admin, validation, or template/forms ecosystem. Against **aiohttp**, both are asyncio servers with clients; aiohttp has a larger client/framework ecosystem, while Tornado's handler/transform model and long-lived-connection heritage remain its distinguishing traits. Its main modern weakness is ecosystem gravity: new async Python projects overwhelmingly target ASGI.
 
+## Dependencies and machine requirements
+
+- **Runtime/SDK**: Tornado 6.4 requires Python 3.8+; 6.5.x (the line this note targets) requires Python 3.9+; Tornado 6.6 (current) requires Python 3.11+. Use `pip`/`venv` or `uv`. The package is pure Python; the optional `curl_httpclient` extra needs `pycurl` (libcurl headers + a C compiler).
+- **Framework packages**: none — Tornado is standalone. Its own HTTP server, `AsyncHTTPClient`, routing, WebSocket support, templating, and testing helpers come in one distribution, and it uses the stdlib `asyncio` event loop.
+- **Typical stack additions (not required)**: `asyncpg`/`psycopg` async or Motor for databases, the asyncio `redis` client, Pydantic/marshmallow for validation, `PyJWT` for tokens, `pytest`; TLS verification uses the OS trust store or `certifi`.
+- **External services**: none required by Tornado itself; PostgreSQL/Redis are typical application additions. Multi-process fan-out needs Redis pub/sub or another broker because WebSocket/queue state is per process.
+- **Dev machine**: 2 cores / 4 GB RAM; ~0.5 GB disk for the venv; very light to install and start.
+- **Production sizing**: ~50–150 MB RSS per process (one event loop each), typically one process per core; memory grows with buffered response bodies and in-flight requests, not with idle connections. 1 vCPU / 512 MB–1 GB handles a small real-time service; raise file-descriptor limits (`ulimit -n`, container limits) for thousands of WebSockets.
+- **OS/arch**: Linux, macOS, and Windows all support Tornado's asyncio loop (the pre-6 `IOLoop` installers are gone); containers are common. Pure Python, so no platform-specific native library is required unless you add drivers or `pycurl`.
+
 ## Related notes
 
 - `frameworks/python/tornado/syntax.md` — handlers, validation, WebSockets, persistence offload, testing, and cheat sheet.

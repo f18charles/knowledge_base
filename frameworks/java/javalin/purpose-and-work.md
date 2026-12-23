@@ -70,6 +70,16 @@ A Javalin app is a plain JVM `main` with embedded Jetty. Build a fat jar (`maven
 
 Against **Spring Boot**, Quarkus, and Micronaut, Javalin is a library rather than a platform: no DI, no auto-configuration, no ORM/security/batch ecosystem, but also no proxy magic, no startup scan, and a much smaller dependency tree. Against **Dropwizard**, Javalin is lighter and more direct (lambdas on Jetty, no Jersey/JAX-RS layer, no admin port, no JDBI bundle), while Dropwizard brings a curated stack and built-in ops endpoints. Against **Vert.x**, Javalin is blocking thread-per-request (or virtual threads) with a simple `ctx` API, not an event loop, event bus, or Future composition model. Against **Spark Java** (its ancestor), Javalin is the maintained, Jetty 12, WebSocket/validation/plugin-equipped successor. Against **Go's Gin/Chi**, it is the same "small router" idea with JVM libraries and virtual threads instead of a static binary.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Javalin 7.x requires Java 17+ and Jetty 12; Javalin 6.x needed Java 11+. Maven or Gradle; no annotation processor and no DI container. Virtual-thread mode (`config.concurrency.useVirtualThreads = true`) only takes effect when running on Java 21+.
+- **Framework pieces:** `io.javalin:javalin` (core + transitive Jetty 12 server) and Jackson for JSON; `javalin-bundle` bundles core, Jackson, Logback, and test tools. Typical optional modules: `javalin-testtools` (JUnit 5 + OkHttp), `javalin-rendering-*` (template engines), `javalin-micrometer`, `javalin-ssl`. You supply your own JDBC driver + pool (e.g., HikariCP), validator, and migrations tool.
+- **External services:** none required by Javalin — embedded Jetty is the whole server. A typical stack adds PostgreSQL/MySQL through a JDBC pool; caches and brokers are present only if you add clients.
+- **Machine (dev):** 1–2 GB RAM minimum; 2–4 GB comfortable with IDE and a local database. Disk: ~50–150 MB of dependency cache per project.
+- **Machine (prod):** a 128–512 MB heap is a normal small-service range with 0.25–1 vCPU and 256–512 MB containers; with virtual threads, memory is driven by in-flight requests and DB pools rather than thread stacks. Fat jar is ~15–25 MB. Startup is sub-second.
+- **OS / arch:** standard JVM platforms (Linux, macOS, Windows; x64/arm64); containers are straightforward. No first-party native-image support — treat JVM deployment as the target.
+- **Build extras:** Docker or Podman for Testcontainers database tests; `JavalinTest` runs in-process without Docker.
+
 ## Related notes
 
 - `frameworks/java/javalin/syntax.md` — routes, validation, async, testing, pitfalls.

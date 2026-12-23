@@ -70,6 +70,17 @@ Development: `dancer2 -p 5000 app.pl` (or `plackup app.pl`) runs a single-proces
 
 Against **Mojolicious**, Dancer2 is smaller and simpler — pure route DSL, no bundled server/event loop/WebSockets/promises, synchronous handlers — while Mojolicious is a complete realtime stack with its own server and async tooling. Against **Catalyst**, Dancer2 is intentionally unopinionated about models/views: no Moose components, no chained-action MVC, much less setup, but also no DBIx::Class integration in core and fewer enterprise plugins. Against **Plack**, Dancer2 is an application framework built for PSGI; Plack is the interface, middleware, and server adapter layer that Dancer2 runs on and can be wrapped with. In the broader Perl world, Dancer2 is to Catalyst roughly what Flask is to Django (though Mojolicious is also a strong Flask-ish option).
 
+## Dependencies and machine requirements
+
+- **Perl:** current Dancer2 (2.3.x, 2026) requires **Perl 5.14+**; earlier 0.4xxx releases accepted older Perls. Optional XS "recommends" (`Cpanel::JSON::XS`, `YAML::XS`, `Class::XSAccessor`, `HTTP::XSHeaders`, `HTTP::XSCookies`) are used automatically when installed — they need a C compiler.
+- **Dependencies (installed by cpanm):** `Plack` ≥ 1.0040, `Moo` ≥ 2, `Type::Tiny`, `Template`/`Template::Tiny`, `YAML`, `JSON::MaybeXS`, `HTTP::Headers::Fast`, `Hash::MultiValue`, `Config::Any`, `CLI::Osprey`, `Crypt::URandom`, `Path::Tiny`, `MIME::Base64`, `Ref::Util`, `Safe::Isa`, `Data::Censor`, and others — mostly pure Perl unless recommended XS modules build.
+- **Optional modules:** Template Toolkit (`Template`) for richer views, `Dancer2::Plugin::DBIC` + `DBIx::Class` + `DBD::Pg`/`DBD::mysql`, `Dancer2::Plugin::Database` (DBI), `Dancer2::Plugin::Auth::Tiny`, `Starman` or `Twiggy` as production server, `YAML::XS`/`Cpanel::JSON::XS` for speed.
+- **System packages (Debian/Ubuntu example):** `build-essential cpanminus libssl-dev libexpat1-dev` for XS builds, plus `libpq-dev` (DBD::Pg) and/or `libmysqlclient-dev`/`libmariadb-dev` for MySQL, `libyaml-dev` for YAML::XS. macOS: Xcode CLT; Windows: Strawberry Perl.
+- **External services:** none required for core. PostgreSQL/MySQL/SQLite only when a DB plugin is used; Redis or a shared file store for sessions across workers; TLS certificates only for HTTPS (usually terminated by the reverse proxy).
+- **Machine (dev):** 1–2 cores / 2 GB RAM is sufficient (4 cores / 4–8 GB comfortable when also running a DB locally and building XS modules). Disk ~200–500 MB for Perl + modules.
+- **Machine (prod):** Starman workers are lighter than Catalyst's (no Moose/DBIC unless your plugins add them) — roughly **40–100 MB RSS per worker** plus the app. A small API runs on 1 vCPU / 512 MB–1 GB (2 workers); plan 2 vCPU / 2 GB for moderate traffic and one DB pool per worker. Put nginx/Traefik in front for TLS, HTTP/2, and static files.
+- **OS / architecture:** Linux, macOS, BSD, Windows (Strawberry Perl); x86-64 and ARM; containers (`plackup -s Starman bin/app.pl`). Because it is PSGI, it runs on any PSGI server.
+
 ## Related notes
 
 - `frameworks/perl/dancer2/syntax.md` — routes, config, hooks/plugins, DBIC/DBI, sessions, tests.

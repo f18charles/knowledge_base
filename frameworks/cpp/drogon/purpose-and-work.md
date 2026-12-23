@@ -72,6 +72,18 @@ Drogon compiles to a single native binary. You run it directly (systemd, contain
 
 Against **Crow**, Drogon is larger and more complete — DB pools, ORM, filters, coroutines, code generation — while Crow is a header-only Flask-style microframework you drop into an existing CMake target. Against **Pistache**, Drogon has a stronger data layer and coroutine story, whereas Pistache is a lean HTTP/WebSocket router with a REST-description DSL and no persistence layer. Against **POCO**, Drogon is web-first and opinionated with async-by-default handlers and pooled DB clients, while POCO is a general-purpose C++ toolkit whose `HTTPServer` and `Data` layers you assemble yourself. Against **Boost.Asio**, Drogon is a full framework built on the same event-loop idea; Asio gives you sockets and timers only.
 
+## Dependencies and machine requirements
+
+- **Toolchain:** C++17 compiler (GCC 9+, Clang 10+, MSVC 2019 16.11+); a C++20 compiler turns on the coroutine API automatically (Drogon 1.9.x picks C++20 when `<coroutine>` is available). CMake 3.5+ (the 1.9 line; newer releases still accept this), Make or Ninja; vcpkg/Conan packages exist.
+- **Required libraries:** Trantor (bundled submodule or `find_package(Trantor)`), JsonCpp, zlib (mandatory), and on Linux a UUID library (`libuuid`, or build with `-DDROGON_USE_BOOST_UUID=ON`). The build directory is plain CMake with `BUILD_ORM`, `BUILD_POSTGRESQL`, `BUILD_MYSQL`, `BUILD_SQLITE`, `BUILD_REDIS`, `BUILD_BROTLI`, `BUILD_ZSTD`, `BUILD_YAML_CONFIG` toggles.
+- **Optional libraries (only for features you compile in):** OpenSSL (HTTPS), Brotli and Zstandard (compression), yaml-cpp (YAML config), libpq (PostgreSQL), MariaDB/MySQL client (MariaDB Connector/C is the supported one), libsqlite3, hiredis (Redis). With none of the DB/Redis libs, Drogon still builds — those features are simply omitted.
+- **System packages (Debian/Ubuntu example):** `build-essential cmake ninja-build pkg-config libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev`; add `libpq-dev libmariadb-dev libsqlite3-dev libhiredis-dev libbrotli-dev libzstd-dev libyaml-cpp-dev` as needed. Windows: MSVC Build Tools (or VS 2022) + vcpkg/Conan; macOS: Xcode CLT + Homebrew.
+- **External services:** none required to run the server. PostgreSQL/MySQL/SQLite only if the app uses `DbClient`/ORM; Redis only if the Redis client is used; TLS certificates only for HTTPS listeners.
+- **Machine (dev):** 2 cores / 4 GB RAM minimum; 8–16 GB recommended when compiling with DB/TLS/compression enabled, since template-heavy C++ compilation and linking are memory-hungry. Disk ~1–2 GB for toolchain + deps, several GB for build trees and vcpkg/Conan caches.
+- **Machine (prod):** very small runtime — a single native binary idling at tens of MB RSS, growing with thread count, connection buffers, and DB pool size. 1–2 vCPU / 0.5–1 GB RAM covers modest APIs; use 2–4 vCPU / 2–4 GB for busy services and tune `threads_num` / `connection_number` rather than adding RAM.
+- **OS / architecture:** Linux (epoll), macOS/FreeBSD/OpenBSD (kqueue), Windows (IOCP), Haiku; x86-64 and ARM (cross-compilation supported via CMake toolchain files). No RTOS/embedded target.
+- **Runtime deps on target:** the compiled binary plus shared libraries (OpenSSL, zlib, DB clients) or a static build; no JVM/Node/Python runtime.
+
 ## Related notes
 
 - `frameworks/cpp/drogon/syntax.md` — routing, filters, DB access, coroutines, testing.

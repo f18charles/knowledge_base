@@ -73,6 +73,16 @@ Micronaut vs **Quarkus**: both compile-time DI frameworks with fast startup and 
 - Use constructor injection, `@Singleton` services, and `@ConfigurationProperties` records; guard environment-specific beans with `@Requires`.
 - Test with `@MicronautTest` + `@Client("/")` and Test Resources for databases; try a native build early to surface serialization/reflection issues.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** JDK 17+ for Micronaut 4.x (21/25 recommended); Maven 3.8+ or Gradle 8.x with the Micronaut Maven/Gradle plugins. Annotation processing is not optional: `micronaut-inject-java` (and the HTTP/Data processors) must run at compile time, and the plugins add `-parameters`; Kotlin and Groovy need their own Micronaut processors.
+- **Framework pieces:** `micronaut-http-server-netty` (Netty/Reactor HTTP), `micronaut-http-client` for `@Client`, `micronaut-validation`; for data, `micronaut-data-jdbc` + `micronaut-jdbc-hikari` + a JDBC driver (or `micronaut-data-jpa` + Hibernate). Typical additions: `micronaut-flyway`, `micronaut-management`, `micronaut-openapi`, `micronaut-serde-jackson`, `micronaut-test-junit5`.
+- **External services:** none required by the framework itself; Netty is embedded and a stateless service needs nothing else. A typical stack adds PostgreSQL/MySQL (plus Flyway), Kafka or RabbitMQ, and Redis. Micronaut Test Resources auto-provisions containers in tests when the matching module is present, which needs Docker or Podman.
+- **Machine (dev):** 2 GB RAM minimum for IDE + Gradle/Maven + app; 4–8 GB comfortable with test containers. Disk: ~100–300 MB of dependency cache per project plus build output.
+- **Machine (prod):** small JVM services start well under 1 s with a 128–512 MB heap, 0.25–1 vCPU, 256–512 MB containers; the fat jar is ~30–60 MB. Native executables start in tens of milliseconds and use tens of MB of RSS.
+- **OS / arch:** JVM mode: Linux, macOS, Windows (x64/arm64). Native images via GraalVM; AWS Lambda deployments use Java or native custom runtimes.
+- **Native prerequisites:** GraalVM/Mandrel with `native-image`, Micronaut's native build support (`native-maven-plugin` or `mn`), a C toolchain (GCC/Clang) or Docker for container builds, and 6–8+ GB RAM. Serialization is the usual reason to add `micronaut-serde` or reflection config.
+
 ## Related notes
 
 - `frameworks/java/micronaut/syntax.md` — annotations, code, cheat sheet, pitfalls.

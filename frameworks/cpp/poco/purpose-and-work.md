@@ -73,6 +73,18 @@ POCO apps are native binaries, typically started by systemd or a container entry
 
 Against **Drogon**, POCO is broader but lower-level on the web side: no router, filters, or coroutines, and thread-per-connection instead of event loops, but it brings a full toolkit (mail, FTP, crypto, JWT, zip, config, logging) and a long history. Against **Crow** and **Pistache**, POCO is not a microframework at all — HTTP dispatch is manual URI checks and handler decoration — but its `ServerApplication`, `Data`, and `Util` layers replace what those frameworks leave to you. Against **Boost.Asio**, POCO is higher-level and more opinionated with ready HTTP/Data/Config components, while Asio is a low-level async I/O foundation you build on.
 
+## Dependencies and machine requirements
+
+- **Toolchain (POCO 1.13, the version these notes target):** C++14 baseline (C++17/20 supported); GCC 7+, Clang 5+ (libstdc++ or libc++), MSVC 2017+ (v141); CMake 3.10+. **Version caveat:** current POCO main (1.15.x, 2026) moved to **C++20 and CMake 3.26+**, so pin 1.13 if you rely on the 1.13 idioms above.
+- **Required libraries (modular):** `PocoFoundation`, `PocoNet`, `PocoUtil` for the `ServerApplication` + `HTTPServer` sketch. Add only the modules you use: `PocoData` + connector (`PocoDataPostgreSQL`, `PocoDataMySQL`, `PocoDataSQLite`, `PocoDataODBC`), `PocoJSON`, `PocoCrypto`, `PocoJWT`, `PocoRedis`, `PocoMongoDB`, `PocoZip`, `PocoPrometheus`.
+- **Optional/native dependencies:** OpenSSL 1.1.1+ (TLS, crypto, JWT; Windows can use SChannel for TLS instead), zlib (zip/compression), PCRE2 (regular expressions), libpq (PostgreSQL), MySQL/MariaDB client, libsqlite3, ODBC manager, Apache/APR (some XML/zip extras).
+- **System packages (Debian/Ubuntu example):** `build-essential cmake libssl-dev zlib1g-dev libpcre2-dev`; add `libpq-dev libmysqlclient-dev libsqlite3-dev unixodbc-dev` for Data connectors. macOS: Xcode CLT + Homebrew (`cmake openssl mysql-client libpq`); Windows: MSVC Build Tools + OpenSSL via WinGet/vcpkg, or vcpkg/Conan packages.
+- **External services:** none required. A database only if `Poco::Data` connectors are enabled, TLS certificates only for HTTPS listeners, signing keys only for `Poco::JWT`.
+- **Machine (dev):** 2 cores / 4 GB RAM minimum; 8–16 GB recommended when building many modules and connectors (each is its own library and linking gets heavy). Disk ~1–2 GB for toolchain + deps, several GB for the build tree and vcpkg/Conan caches.
+- **Machine (prod):** small native footprint. `HTTPServer` takes one thread per active connection from its pool, so memory ≈ `maxThreads` × thread stack (only touched pages count) + app state. 1–2 vCPU / 512 MB–1 GB handles modest services; 2–4 vCPU / 2–4 GB for busier ones. Link only the modules you need to keep binary/disk size down.
+- **OS / architecture:** Linux, macOS, Windows, and embedded Linux (cross-compilation via a CMake toolchain file); x86-64, ARM, and other POSIX targets.
+- **Runtime deps on target:** the linked POCO libraries plus OpenSSL and DB client libraries if enabled; no interpreter runtime.
+
 ## Related notes
 
 - `frameworks/cpp/poco/syntax.md` — `ServerApplication`, handlers, Data, JSON, timers, testing.

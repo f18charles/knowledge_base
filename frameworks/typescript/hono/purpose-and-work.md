@@ -85,4 +85,19 @@ Hono runs JavaScript directly: it is a plain object with methods, no decorators,
 
 - **Runtime / toolchain:** Node.js 18+ (20+ recommended) via `@hono/node-server`; or Bun 1.x, Deno (1.39+/2.x), Cloudflare Workers, AWS Lambda, Vercel Edge/Netlify Functions. Hono relies only on Web Standard APIs (`Request`, `Response`, `URL`, `crypto`, Web Streams). TypeScript 5.x (strict recommended for RPC inference); no build step on Workers/Bun/Deno.
 - **Required packages:** `hono` — zero runtime dependencies. `@hono/node-server` is an optional adapter for Node only; Workers/Deno/Bun/Lambda entry files import the app directly. npm, pnpm, yarn, or bun for package management.
-- **Ty
+- **Typical additions:** `zod` + `@hono/zod-validator` (or Valibot/TypeBox/ArkType), `@hono/zod-openapi` + `@hono/swagger-ui` for OpenAPI, `hono/client` for RPC, `tsx` for local Node dev, `vitest` for tests, `wrangler`/Miniflare for Workers bindings.
+- **External services:** none required by the framework itself. On Workers the platform provides storage bindings (D1, KV, R2, Queues); on Node/Bun/Deno you attach a database client (Postgres, SQLite, Redis) yourself.
+- **Browsers:** not applicable — server/runtime only (`hc` is the only browser-safe piece).
+- **OS / architecture:** any OS for writing/deploying; local dev on Windows/macOS/Linux, x64 and ARM64. Nothing native in core, so no Python/C toolchain; native dependencies only come from runtime-specific packages you add (e.g. database drivers on Node).
+- **Dev machine (practical):** 4–8 GB RAM is plenty — the framework is tiny (single-digit KB bundle, ~30–80 MB RSS on Node); 1–2 CPU cores; `wrangler dev`/Miniflare plus a browser adds ~0.5–1 GB.
+- **Production:** Workers isolates cap at 128 MB memory; Lambda/Bun/Deno defaults are small; a Node process hosting Hono typically sits at 60–200 MB RSS. Limits come from the platform (CPU time, subrequests, bundle size), not from Hono.
+
+## Related notes
+
+- `frameworks/typescript/hono/syntax.md` — routing, middleware, validation, RPC, tests.
+- `frameworks/typescript/hono/strengths-and-weaknesses.md` — verdict and trade-offs.
+- `frameworks/javascript/express/` — the Node-era baseline Hono is often compared to.
+- `frameworks/javascript/fastify/` — schema-first, plugin-based Node competitor.
+- `frameworks/typescript/nestjs/` — the heavyweight DI alternative.
+- `frameworks/typescript/trpc/` — another end-to-end types approach (client-server RPC, not HTTP framework).
+- `languages/typescript/syntax.md` — generics and inference that power the RPC client.

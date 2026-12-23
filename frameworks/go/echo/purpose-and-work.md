@@ -70,6 +70,15 @@ Like Gin, Echo compiles to a **single static Go binary** and serves via `net/htt
 
 Against **Gin**, Echo shares the `net/http` foundation and similar performance, but uses an interface context and error-returning handlers with a single `HTTPErrorHandler`, while Gin uses a pooled `*gin.Context`, writes responses inside handlers, and collects errors in `c.Errors`. Echo's default middleware set is a bit larger (rate limiter, body limit, timeout, secure, CSRF), while Gin's third-party ecosystem is larger. Against **Fiber**, Echo keeps standard `net/http` compatibility and `httptest`; Fiber trades that for fasthttp throughput. Against **Chi**, Echo is a framework with binding, validation hooks, response helpers, and middleware; Chi is a bare router. Against **Beego**, Echo is HTTP-only, not an MVC + ORM + config suite.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Go with modules; recent Echo v4 releases require Go 1.18+ (newer minors may raise it — check the `go` directive; Go 1.21+ recommended). Standard `go build`/`go test`; no code generation.
+- **Framework pieces:** `github.com/labstack/echo/v4` has a standard-library-only core (`net/http`). Typical additions: `github.com/labstack/echo-jwt/v4` + `golang-jwt/jwt`, `go-playground/validator/v10` (behind `e.Validator`), `echo-contrib` middleware, `echo-swagger`, and `sqlc`/`pgx` or GORM for data.
+- **External services:** none required by Echo; it runs embedded in your process. A typical stack adds PostgreSQL/MySQL; Redis and Kafka are optional application choices.
+- **Machine (dev):** 1–2 GB RAM; disk: shared Go module cache plus a ~15–25 MB binary.
+- **Machine (prod):** 10–50 MB RSS idle, 64–256 MB typical under load, 0.1–0.5 vCPU for a CRUD API; a 32–128 MB container is realistic for small services. `GOMEMLIMIT`/`GOGC` tune memory; a pure-Go build is static.
+- **OS / arch:** cross-compiles to Linux, macOS, Windows (x64/arm64); containers via scratch/distroless. cgo is only needed if you add a cgo driver; Echo itself needs none.
+
 ## Related notes
 
 - `frameworks/go/echo/syntax.md` — handlers, error handler, binding, middleware, tests, pitfalls.

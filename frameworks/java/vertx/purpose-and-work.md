@@ -74,6 +74,16 @@ Vert.x is a **toolkit**, while Spring Boot, Quarkus, Micronaut, and Dropwizard a
 - Add `BodyHandler`, `vertx-web-validation` or the OpenAPI `RouterBuilder`, explicit `errorHandler`s per status, and JWT/OAuth handlers where needed.
 - Wire Micrometer metrics, health checks, and event-bus addresses as named constants; load config through `ConfigRetriever` (file + env).
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Vert.x 4.x current releases (4.5) need Java 11+ (Java 17/21 recommended; Vert.x 5 requires Java 17+). Maven or Gradle; Vert.x is a set of plain libraries — no container, no application server, and no code generation for standard Java handlers.
+- **Framework pieces:** `vertx-core` pulls in Netty 4.x; `vertx-web` for `Router`/`RoutingContext`. Typical additions: `vertx-web-client`, `vertx-pg-client` or `vertx-mysql-client` (reactive SQL), `vertx-auth-jwt`/`vertx-auth-oauth2`, `vertx-health-check`, `vertx-micrometer-metrics`, `vertx-config`, `vertx-hazelcast` (clustered event bus). Native epoll/kqueue transports are optional Linux/macOS extras.
+- **External services:** none required by Vert.x; the event loop, event bus, and HTTP server are in-process. A typical stack adds PostgreSQL or MongoDB, Redis, and Kafka/RabbitMQ through reactive clients.
+- **Machine (dev):** 2 GB RAM minimum; 4 GB comfortable with IDE and a database container. Disk: ~50–150 MB of dependency cache per project.
+- **Machine (prod):** event-loop threads default to the number of cores, so CPU sizing is direct: start with 1–2 vCPUs per instance and a 256–512 MB container. A 128–512 MB heap is typical for small services, but budget off-heap direct memory too (Netty buffers, pooled SQL connections) via `-XX:MaxDirectMemorySize`. Startup is sub-second; the app jar is a few MB plus dependencies.
+- **OS / arch:** any JVM tier-1 platform (Linux, macOS, Windows; x64/arm64); containers are the usual target. There is no official native-image story; GraalVM builds are community/experimental.
+- **Build extras:** Docker or Podman for integration tests (Testcontainers); if you run clustering, ensure Hazelcast ports are reachable between nodes.
+
 ## Related notes
 
 - `frameworks/java/vertx/syntax.md` — handlers, Futures, event bus, code, pitfalls.

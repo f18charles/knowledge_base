@@ -83,6 +83,17 @@ Against **Express**, Koa is the modernised, smaller sibling: async/await middlew
 
 Koa itself is untyped JavaScript; types come from `@types/koa` and `@types/koa__router` on DefinitelyTyped. The core types are `Context`, `Next`, `Middleware` and the generic `ParameterizedContext<State, Context>` (state first). Extensions are typed by declaration merging — `declare module "koa" { interface DefaultState { user?: User } interface DefaultContext { db: Repo } }` — so `ctx.state` and `ctx.db` are checked everywhere. Teams choose TS with Koa for typed middleware signatures and request state, but know that most wiring is manual: no schema-to-type inference, validation results must be typed by hand (e.g. `z.infer`), router params need `RouterParamContext` generics, and the quality of `@types` for `koa-*` packages varies.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** Node.js 18+ (LTS recommended; Koa 2 itself supports older Node, but modern middleware and test tooling assume 18+); npm, pnpm, yarn, or bun. Optional TypeScript 5.x with `@types/koa` and `@types/koa__router` — Koa ships no types of its own.
+- **Required packages:** `koa` only; everything else is opt-in. Unlike Express, Koa has no router, body parser, or static middleware in core.
+- **Typical additions (almost always required):** `@koa/router`, `koa-bodyparser` (JSON/urlencoded; `@koa/multer` or `formidable` for multipart), `@koa/cors`, `koa-helmet`, `koa-logger`/`pino`, `koa-static`, `@koa/ratelimit`, `zod`, a DB client/ORM, and `supertest` (`app.callback()`) + Vitest/Jest for tests.
+- **External services:** none required by the framework itself; a DB/cache is whatever your middleware connects to.
+- **Browsers:** not applicable — server-side HTTP only (JSON/HTML/streams).
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64. Koa core is pure JS with no native modules; Python 3 + C/C++ build tools only if an added dependency lacks a prebuilt binary (`bcrypt`, `sqlite3`, …).
+- **Dev machine (practical):** 4–8 GB RAM and 1–2 CPU cores; a bare Koa process is tiny (~50–100 MB RSS) with a small dependency tree — one of the leanest Node stacks; ~0.3–1 GB disk including a typical middleware set.
+- **Production:** 1 vCPU and 256–512 MB RAM per process; memory grows with payloads, uploads, and the body parser's `jsonLimit`/`formLimit` settings. Node 18+ only — no edge/Workers target.
+
 ## Related notes
 
 - `frameworks/javascript/koa/syntax.md` — middleware, router, validation, testing syntax and cheat sheet.

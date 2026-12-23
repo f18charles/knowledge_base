@@ -68,6 +68,15 @@ Grape has no runtime of its own: it is a Rack app served by Puma, either standal
 
 Grape is the DSL designed for APIs only: compared to Sinatra it adds typed params, versions, entities, and error mapping but drops HTML/views/sessions; compared to Rails API mode it is smaller and more explicit about contracts but lacks ORM, jobs, and auth; compared to Hanami it is not a full-stack framework at all. For a plain Rack API with no DSL overhead, Roda or plain Sinatra are leaner; for a Rails app with a handful of JSON endpoints, Rails' own `render json:` is often enough without Grape.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Ruby 2.7+ for Grape 2.4 (gemspec `>= 2.7.0`; recommend Ruby 3.2+; `activesupport >= 6.1` is pulled in, so Rails-compatible Ruby versions apply), Bundler, RubyGems, Git. Serve with Puma or any Rack server via `config.ru`, or mount inside Rails/Sinatra.
+- **Framework dependencies:** `grape` pulls `activesupport` (>= 6.1), `dry-types` (parameter coercion), `mustermann-grape`, `rack` (>= 2), and `zeitwerk`. Optional: `grape-entity` for serialization, `grape-swagger` (+ `grape-swagger-entity`) for OpenAPI docs, `rack-test` for tests, `rack-cors`/`rack-attack` for HTTP concerns.
+- **External services:** none required by Grape itself. Persistence and infrastructure are external: typically PostgreSQL or MySQL via Sequel/ActiveRecord (`pg`/`mysql2`/`sqlite3`), Redis for caching or Sidekiq jobs, RabbitMQ/Kafka only if the app integrates with them.
+- **Native build prerequisites:** C toolchain + libpq/libmysqlclient headers if native DB gems build from source (precompiled gems cover most platforms).
+- **Machine requirements (practical, workload-dependent):** a Puma worker typically uses ~100–250 MB RSS; an 8 GB / 4-core laptop is comfortable for development, and production starts around 2 vCPU / 2 GB plus the database. Disk: a few hundred MB for app + gems.
+- **Operating system and architecture:** macOS/Linux and Linux containers (amd64/arm64); Windows via WSL2/Docker is recommended when native gems are involved.
+
 ## Related notes
 
 - `frameworks/ruby/grape/syntax.md`

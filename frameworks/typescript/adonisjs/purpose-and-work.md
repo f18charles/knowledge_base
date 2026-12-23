@@ -84,6 +84,17 @@ Against Express/Fastify/Hono, AdonisJS is a complete MVC framework rather than a
 
 AdonisJS v6 can execute JavaScript (ESM) — the HTTP layer, router, and VineJS are plain JS at runtime — but it is not a supported authoring path in practice. Starter kits, Ace generators, config files, and Lucid models are TypeScript; Lucid's `@column` decorators and typed `HttpContext`/`auth.user` rely on TS types, and all documentation shows TS. A JS codebase would fight the generators and lose the typed model/validator contracts. TypeScript is the default and blessed path; JavaScript is a fallback only for small scripts or when integrating compiled output.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** Node.js 20 LTS+ for AdonisJS 6 (ESM only — `"type": "module"`); npm, pnpm, yarn, or bun. TypeScript 5.x with legacy decorators (`experimentalDecorators`, `emitDecoratorMetadata`) — the starter kit's `@adonisjs/tsconfig` sets this; production runs the compiled `build/` output.
+- **Required packages:** `@adonisjs/core` (router, HTTP context, exception handler, Ace). Starter kits add `@adonisjs/lucid` (ORM + migrations), `@adonisjs/auth`, `@adonisjs/session`, `@adonisjs/shield`, `@adonisjs/cors`, `@adonisjs/static`, `vinejs`, `luxon`; dev: `@adonisjs/assembler`, `typescript`, `@japa/runner` + `@japa/plugin-adonisjs`, `@swc/core`.
+- **Typical additions:** `@adonisjs/mail`, `@adonisjs/queue` (BullMQ + Redis), `@adonisjs/redis`, `@adonisjs/bouncer`, `@adonisjs/lock`, `@adonisjs/rate-limiter`, `@adonisjs/drive`, and `@adonisjs/vite` + `@adonisjs/inertia` for front-end starter kits.
+- **External services:** none strictly required by core. Lucid needs a database (SQLite for dev/quick starts; PostgreSQL/MySQL/MSSQL in production); Redis is needed for queues, shared sessions, or cross-instance rate limiting.
+- **Browsers:** not applicable — Adonis is a server; the Inertia/Edge starter kits ship a browser front end that needs an evergreen browser (no IE11).
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64. Lucid's SQLite driver (`better-sqlite3`/`sqlite3`) is a native module: prebuilt binaries cover common Node versions/platforms, otherwise Python 3 + C/C++ build tools (`node-gyp`) are needed; Postgres/MySQL drivers are pure JS.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended when running `node ace serve --watch` alongside a database and Redis; 2+ CPU cores; 1–2 GB disk for `node_modules` and `build/`.
+- **Production / build:** 1 vCPU and 512 MB–1 GB RAM per Node process (typical RSS 120–300 MB plus the DB pool); `node ace build` needs ~1–2 GB RAM. Run migrations (`node ace migration:run --force`) as a release step and queue workers (`node ace queue:work`) as a separate process.
+
 ## Related notes
 
 - `frameworks/typescript/adonisjs/syntax.md` — routes, controllers, VineJS, Lucid, auth, tests.

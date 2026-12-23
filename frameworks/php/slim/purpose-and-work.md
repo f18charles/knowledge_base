@@ -89,6 +89,17 @@ Its purpose is **explicit, small APIs**: JSON APIs, webhooks, small services, an
 
 Against **Laravel** and **Symfony**, Slim is the smallest unit of framework: routing, PSR-7, PSR-15, and nothing else. Laravel ships ORM, auth, queues, validation, Blade, and conventions; Symfony ships the full kernel/container/security/Doctrine integration. Slim wins on boot time, clarity, and freedom from magic; it loses on the amount of glue you must build (auth, validation, serialization, error envelopes, migrations). Against **CodeIgniter 4**, Slim has no ORM/models/views/helpers at all — CI4 is a small full-stack MVC, Slim is a router + middleware kernel. Against **ASP.NET Core Minimal APIs** or **Express/Fastify**, Slim occupies the same "minimal HTTP surface" niche with idiomatic PHP tooling and PSR interop.
 
+## Dependencies and machine requirements
+
+- **Runtime/toolchain** — Slim 4.16 declares PHP 7.4–8.6 support (Composer constraint), but new projects should target PHP 8.1+ and preferably 8.2/8.3 with current patches. Composer 2.x is required; there is no framework CLI (local serving uses `php -S`, Docker, or community runtime adapters).
+- **PHP extensions** — `ext-json` (required by `slim/slim`; built into PHP 8) and PSR-7 implementation requirements (`slim/psr7` needs `ext-json`; `ext-fileinfo` is common for uploads); add `pdo` + the driver (`pdo_sqlite`, `pdo_pgsql`, `pdo_mysql`) for your repository layer, `ext-simplexml`/`ext-xml`/`ext-dom` only if you parse XML, and `openssl` for JWT/TLS work. `mbstring` is typical for text handling.
+- **Composer packages** — `slim/slim` (^4.16), `slim/psr7` (PSR-7/PSR-17 implementation), `php-di/php-di` (recommended PSR-11 container/autowiring); optional per feature: `slim/twig-view`, `symfony/validator`, `firebase/php-jwt` or `lcobucci/jwt`, `monolog/monolog`, `vlucas/phpdotenv`; dev: `phpunit/phpunit`, `phpstan/phpstan`, `squizlabs/php_codesniffer`.
+- **External services** — none required; an in-memory or array repository suffices for tests and SQLite/PDO for a single-node app. Typical production: PostgreSQL 13+/MySQL 8+ (or SQLite), Redis only if you add caching/sessions, and an external worker/broker (e.g., Symfony Messenger, Redis queue) because Slim has no queue or scheduler; SMTP for mail is application-supplied.
+- **Dev machine (guidance, workload-dependent)** — 4 GB RAM minimum, 8 GB recommended with IDE, database, and Docker; 2+ GB free disk (vendor is small, ~20–50 MB); `composer install` uses 512 MB–1 GB.
+- **Production sizing (guidance)** — Slim boots very little code: PHP-FPM workers typically 20–40 MB RSS each plus opcache; a 1–2 GB RAM, 1–2 vCPU node runs a small API comfortably (size `pm.max_children` from memory). Database 512 MB–1 GB+; no persistent app processes unless you add RoadRunner/FrankenPHP/Swoole adapters.
+- **OS/architecture** — any PHP-capable OS (Linux, macOS, Windows, WSL2), x64/ARM64; Nginx/Apache/Caddy rewriting all non-file requests to `public/index.php` with PHP-FPM (or mod_php on shared hosting); Docker is common. Community adapters for RoadRunner/FrankenPHP/Swoole exist but are not core Slim and need their runtime extensions.
+- **Caveats** — Slim 4 is in slow maintenance (mostly fixes); no `pcntl` requirement for PHP-FPM, but long-running adapters need it plus stateless handlers; `displayErrorDetails` must be `false` in production; `ext-json` is the only hard extension the framework itself requires.
+
 ## Related notes
 
 - `frameworks/php/slim/syntax.md` — routing, middleware, DI, errors, and testing syntax.

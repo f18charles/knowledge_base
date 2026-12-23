@@ -68,6 +68,15 @@ Ecto runs inside the application's OTP release as part of the supervision tree. 
 
 Ecto is not a web framework and does not compete with Phoenix, Nerves, or Broadway; it is the persistence layer those build on. Against ActiveRecord (Rails) and Sequel (Ruby), Ecto is more explicit and functional: schemas are data, changesets separate input validation from persistence, queries are composable ASTs, and there are no callbacks. That removes hidden side effects and N+1 surprises at the cost of more explicit code (contexts, preloads, changesets). Against Prisma/TypeORM it is closer to a query builder + data mapper than a full ORM.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Elixir 1.14+ for Ecto 3.13 and ecto_sql 3.13 (mix.exs `~> 1.14`; Ecto 3.12 has the same floor), with a supported Erlang/OTP (OTP 25+ recommended), Mix, Hex, Git.
+- **Framework dependencies:** `ecto` pulls `telemetry` and `decimal` (`jason` optional for JSON columns); `ecto_sql` pulls `db_connection` and needs a driver adapter: `postgrex` (PostgreSQL), `myxql` (MySQL), `tds` (SQL Server), or `ecto_sqlite3` (SQLite, via `exqlite`). `ecto_sql` ships no adapter — you choose one per repo.
+- **External services:** the database is mandatory. PostgreSQL is the typical and most feature-complete choice (prefixes/multi-tenancy, arrays, JSONB, constraints); MySQL/MariaDB and SQLite are supported with fewer features. No Redis, broker, or HTTP service is involved.
+- **Native build prerequisites:** none for pure Ecto; `exqlite` (SQLite) compiles a small C NIF (needs a C compiler/make), while `postgrex`/`myxql` are pure Elixir. The database server must be reachable and client tools available for migrations.
+- **Machine requirements (practical, workload-dependent):** the BEAM node running the repo is small (~100–300 MB RSS plus DB connections; default `pool_size` is 10). The database is the main consumer — 2 vCPU / 2–4 GB RAM is a reasonable small PostgreSQL box, with disk sized for data plus WAL. Keep `pool_size` × nodes below Postgres `max_connections`. An 8 GB laptop is comfortable for development.
+- **Operating system and architecture:** Elixir/Ecto run on macOS, Linux, and Windows; production is typically a Linux container or `mix release` on amd64/arm64. Migrations run via `mix ecto.migrate` or a release eval; no extra open ports beyond the database and your app.
+
 ## Related notes
 
 - `frameworks/elixir/ecto/syntax.md`

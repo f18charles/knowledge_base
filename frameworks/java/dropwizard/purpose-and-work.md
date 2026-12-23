@@ -72,6 +72,16 @@ Against **Spring Boot**, Dropwizard trades ecosystem and conventions for explici
 - Configure client timeouts and Jetty/Jersey thread pools deliberately; the default thread-per-request model blocks on slow downstreams.
 - Keep the admin port private, move secrets to environment variables, and use `ResourceExtension` for fast tests plus `DropwizardAppExtension` for full-stack ones.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Dropwizard 4.x requires Java 11+ (this note targets Java 17/21); Dropwizard 5.x requires Java 17+. Build with Maven (the documented path, using `maven-shade-plugin` for the fat jar) or Gradle; no annotation processor is required. Import the `io.dropwizard:dropwizard-dependencies` BOM to align versions.
+- **Framework pieces:** `dropwizard-core` brings embedded Jetty (11 in 4.x, 12 in 5.x), Jersey (Jakarta REST), Jackson, Hibernate Validator, Dropwizard Metrics, and Logback. Typical additions: `dropwizard-jdbi3` + a JDBC driver (HikariCP via `DataSourceFactory`), `dropwizard-migrations` for Liquibase, `dropwizard-auth`, and `dropwizard-testing`.
+- **External services:** none required by the framework — Jetty and the admin connector run in-process, and `DataSourceFactory` only needs a database when you register one. A typical stack adds PostgreSQL or MySQL; message brokers and caches are external libraries, not Dropwizard modules.
+- **Machine (dev):** 2 GB RAM minimum for IDE + Maven + app; 4 GB comfortable with a local database container. Disk: ~150–300 MB of Maven cache per project; build output is the shaded jar.
+- **Machine (prod):** thread-per-request Jetty means capacity is set by the Jetty worker pool and DB pool, not cores alone; start with 0.5–1 vCPU, 256 MB–1 GB heap, and a 512 MB–1 GB container. The fat jar is typically 60–100 MB. Startup is 1–3 s.
+- **OS / arch:** standard JVM platforms (Linux, macOS, Windows; x64/arm64); containers work without special flags. There is no maintained GraalVM native-image path.
+- **Build extras:** `DropwizardAppExtension` tests can run without Docker; Testcontainers + `-Ddw.database.url=...` needs Docker or Podman for database-backed tests. Keep port 8081 (admin) off public networks.
+
 ## Related notes
 
 - `frameworks/java/dropwizard/syntax.md` — `Application`, config, JDBI, filters, testing, pitfalls.

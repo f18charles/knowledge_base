@@ -68,6 +68,17 @@ Actix Web builds to a single static binary and embeds its own HTTP server; there
 
 Against **Axum**, Actix Web is a fuller framework with its own runtime layer: macros, per-worker `App` factories, `ResponseError`, and built-in server tuning, versus Axum's plain handler functions, tower layers, and Tokio-team alignment. Actix workers are single-threaded with non-`Send` handlers, while Axum handlers are `Send` futures on Tokio's multi-threaded runtime — a real difference for how state and blocking work are designed. Against **Rocket**, Actix has a larger ecosystem, higher benchmark profile, and more production history; Rocket has a more ergonomic typed API with guards/responders/fairings and strong compile-time request validation. Against **Warp**, both are hyper-based, but Actix's macro/extractor style is more conventional than Warp's filter combinators. Against **Poem**, Actix has more built-in server features and companions; Poem is smaller and pairs with first-party OpenAPI. Against Python frameworks, Actix is dramatically faster and more memory-efficient, at the cost of Rust's iteration and learning curve.
 
+## Dependencies and machine requirements
+
+- **Toolchain**: Rust stable via `rustup` + Cargo; `cargo` handles build/test/bench. The current Actix Web 4.24.x declares MSRV Rust 1.89 and edition 2021 (4.11 declared 1.75; 4.0 declared none), so pin the toolchain or the crate minor deliberately.
+- **Crate dependencies**: `actix-web` pulls in `actix-http`, `actix-rt` (Tokio-based single-threaded runtime), `actix-service`, `actix-router`, `actix-codec`, `hyper`, `tokio`, `serde`, `bytes`, `futures-core`, and `cookie`. Companions are separate crates: `actix-cors`, `actix-web-httpauth`, `actix-session`, `actix-web-validator`, `actix-ws`, `tracing-actix-web`.
+- **Persistence and TLS crates**: `sqlx` (runtime-tokio + Postgres/MySQL/SQLite, rustls or native-tls) or `diesel` (+ `deadpool`/`r2d2`); `serde`/`serde_json`; `validator`/`garde` + `thiserror`; `tracing`/`tracing-subscriber`.
+- **Native build prerequisites**: a C linker (`gcc`/`build-essential` or `clang` on Linux, Xcode CLT on macOS, MSVC Build Tools on Windows); `pkg-config` + `libssl-dev` (or a `vendored` OpenSSL feature) if any dependency uses `native-tls`/OpenSSL; `ring`/`aws-lc-rs` behind `rustls` need a C compiler (and CMake for `aws-lc-sys`).
+- **External services**: none required by Actix Web itself; typical additions are PostgreSQL, Redis, and an OTLP collector.
+- **Dev machine**: compile-heavy — 2+ cores and 8 GB RAM recommended, `target/` several GB (budget 5–10 GB disk); proc-macro routes and `sqlx` macros dominate compile time.
+- **Production runtime**: one static binary, typically 5–25 MB stripped (20–45 MB with sqlx/rustls); about 5–40 MB RSS for a minimal service and 30–120 MB with pools/TLS/tracing. 1 vCPU / 64–256 MB for a small service; 2 vCPU / 512 MB+ for throughput; one process with `.workers()` matching cores or the container CPU limit.
+- **OS/arch**: Tier-1 Linux (x86_64, aarch64), macOS (x86_64, arm64), Windows (x86_64, MSVC). Static `musl` builds work for containers (musl target + linker); glibc builds need a compatible host glibc; bundle TLS roots for `scratch`/`distroless` images.
+
 ## Related notes
 
 - `frameworks/rust/actix-web/syntax.md` — routes, extractors, state, errors, middleware, async notes, testing, cheat sheet.

@@ -85,6 +85,17 @@ Express is the baseline others are measured against. **Fastify** keeps the same 
 
 Express ships plain JavaScript with no bundled types; TypeScript support comes from `@types/express` and `@types/express-serve-static-core` on DefinitelyTyped. Handlers are typed with `Request<Params, ResBody, ReqBody, Query>` and `Response<ResBody>`, or as custom `RequestHandler` types; routers use `Router` and `IRouter`. Teams choose TS for typed route params/body/response, module augmentation to add `req.user` or `req.id` to the request type, typed middleware factories (validation, auth, async wrapper), and shared DTO types with the frontend. Run it with `tsx` in development and `tsc` for builds, or Node's type stripping on recent versions; test types with `supertest` + typed fakes.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** Node.js 18+ for Express 5 (Node 20 LTS recommended); npm, pnpm, yarn, or bun. Pure JavaScript at runtime and no build step; TypeScript 5.x with `@types/express` (v5) + `@types/node` is optional.
+- **Required packages:** `express` only — it brings a small set of direct dependencies (`router`, `body-parser`, `finalhandler`, `serve-static`, `qs`, …) and has no required peer packages. No compiler or bundler is involved.
+- **Typical additions (almost always needed in practice):** `zod`/`joi`/`express-validator` (validation is not built in), `cors`, `helmet`, `cookie-parser`, `pino`/`morgan` (logging), `express-rate-limit`, `dotenv`, a DB client/ORM, and `vitest`/`jest` + `supertest` for tests.
+- **External services:** none required by the framework itself; a database or cache is whatever your routes connect to.
+- **Browsers:** not applicable — server-side HTTP API/HTML only (JSON, HTML, streams).
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64. Nothing native in Express; native modules only come from optional dependencies you add (`bcrypt`, `better-sqlite3`), which may need prebuilt binaries or Python 3 + C/C++ build tools.
+- **Dev machine (practical):** 4–8 GB RAM is sufficient for most services; 1–2 CPU cores. A bare Express process typically sits at 50–150 MB RSS before your caches/clients; ~1 GB disk for `node_modules` (more once an ORM/bundler is added).
+- **Production:** 1 vCPU and 256–512 MB RAM per process is a realistic floor for a small API (Node's default heap limit is ~4 GB on 64-bit); memory is dominated by the DB pool, JSON payload sizes, and in-memory caches. Scale stateless processes horizontally; Node only — no edge/Workers target.
+
 ## Related notes
 
 - `frameworks/javascript/express/syntax.md` — Express 5 routing, middleware, errors, async handlers, testing, cheat sheet.

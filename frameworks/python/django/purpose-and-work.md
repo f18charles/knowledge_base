@@ -69,6 +69,17 @@ Django ships no production server; you run it under a WSGI server (gunicorn with
 
 Against **Flask**, Django trades freedom for a complete, opinionated stack: Flask gives you routing and lets you pick everything else, while Django gives you the ORM, admin, auth, and migrations immediately at the cost of living inside its conventions and release cadence. Against **FastAPI**, Django is sync-first and full-stack, with an ORM and admin but a heavier async story; FastAPI is API-first, typed by Pydantic, and async-native but leaves persistence, admin, and auth to you. **Starlette** is a lower-level ASGI toolkit (in fact FastAPI is built on it) without Django's data layer or conventions, and **Pyramid** offers Django-level configurability but with a much smaller ecosystem and no bundled ORM or admin. Django's distinguishing feature list is the ORM + migrations + admin + auth bundle, held together by conventions and security patches.
 
+## Dependencies and machine requirements
+
+- **Runtime/SDK**: Python 3.10+ for Django 5.2 LTS (release notes list 3.10–3.13; PyPI metadata is `>=3.10`). Django 6.x (current in 2026) requires Python 3.12+. Use `pip` + `venv` or `uv`/Poetry; no compiler is needed for pure-Python use.
+- **Framework packages**: Django pulls in `asgiref` (async), `sqlparse`, and `tzdata` (Windows); the ORM, migrations, admin, auth, sessions, templates, and forms are bundled, not separate packages.
+- **Database driver**: `psycopg[binary]` 3.x for PostgreSQL (prebuilt wheels; source builds need `libpq` + a C compiler), `mysqlclient` for MySQL (C compiler + MySQL headers), or stdlib `sqlite3` for local development.
+- **Common optional add-ons**: DRF or django-ninja (API), `gunicorn`/`uvicorn` (server), WhiteNoise or nginx/CDN (static files), `redis`/`django-redis`, `celery` + broker, `pytest-django`, `django-environ`/`pydantic-settings`.
+- **External services**: none required by Django itself (SQLite is the default). Production typically adds PostgreSQL, Redis (cache/sessions/broker), and a Celery worker + broker; object storage for media is optional.
+- **Dev machine**: 2 cores / 4 GB RAM is comfortable (8 GB with IDE + Docker); ~1–2 GB disk for the project venv and database; builds and `manage.py test` are single-process unless you parallelize them.
+- **Production sizing**: budget ~100–300 MB RSS per sync WSGI worker (larger apps 300–500 MB), each handling one request at a time; 1–2 vCPU / 1–2 GB minimum for a small service, 2–4 vCPU / 4–8 GB for moderate traffic, scaled with more workers/containers. ASGI workers hold more concurrent connections but keep the same per-process baseline.
+- **OS/arch**: Linux (containers, gunicorn/uvicorn), macOS (dev), Windows (dev; use waitress or uvicorn instead of gunicorn, which is POSIX-only). `psycopg` wheels cover Linux/macOS/Windows x86_64 and arm64; other platforms may compile from source.
+
 ## Related notes
 
 - `frameworks/python/django/syntax.md` — models, views, middleware, forms, async, and the API cheat sheet.

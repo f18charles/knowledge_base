@@ -86,6 +86,16 @@ React is the most widely used and least opinionated of the big four. **Angular**
 
 TypeScript is the default way React is written in serious codebases. Types come from `@types/react` and `@types/react-dom` (DefinitelyTyped) and live in `.tsx` files; Vite's `react-ts` template and Next.js/React Router starters are TypeScript-first, and Create React App is no longer a reason to start a project at all. React's types give real value: typed props (`children: ReactNode`), generic components and hooks (`useState<User | null>(null)`), event types (`ChangeEvent<HTMLInputElement>`), refs (`useRef<HTMLInputElement>(null)`), and exhaustive discriminated unions for state machines. React 19's types also drop the need for `forwardRef` around `ref`-accepting components. JSX type-checks like any other expression, so refactors surface at compile time.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** none in the browser — React ships as JS. Build tooling needs Node.js 18+ (Vite 5/6); Vite 7 requires Node 20.19+ or 22.12+. Package manager: npm, pnpm, yarn, or bun. TypeScript 5.x is optional (`typescript`, `@types/react`, `@types/react-dom`).
+- **Required packages:** `react` and `react-dom` (both v19 for the current idioms). React has no router, data layer, or bundler of its own — you choose one: Vite + `@vitejs/plugin-react`, Next.js, React Router v7, or Parcel. The React Compiler is opt-in via its Babel/ESLint plugin.
+- **Typical additions:** `react-router` (routing), TanStack Query/SWR (server state), Zod + React Hook Form (forms/validation), Tailwind or a UI kit, Vitest + Testing Library + Playwright.
+- **External services:** none required by React itself; a browser app only needs an HTTP API (yours or a third party). SSR frameworks add a Node server — that is the framework's requirement, not React's.
+- **Browsers:** evergreen Chrome, Edge, Firefox, Safari, plus iOS/Android browsers — React 18+ targets modern engines (ES2015+; IE11 is not supported). `Promise`, `Map`/`Set`, `Symbol`, and standard DOM/Web APIs are assumed; polyfilling older targets is your build's job.
+- **OS / architecture:** Windows, macOS, Linux for development; any OS with a browser at runtime. Native build binaries (esbuild, Rollup, SWC, Lightning CSS) are prebuilt for x64/ARM64; no compiler needed unless you add native packages like `sharp`.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended (browser + dev server + IDE); Vite dev server ~200–600 MB RSS on 2+ CPU cores; 1–2 GB disk for `node_modules`/build cache. Production cost is the client bundle — roughly 45–60 KB gzipped for `react` + `react-dom` 19 before app code.
+
 ## Related notes
 
 - `frameworks/javascript/react/syntax.md` — current React 19 syntax, hooks, Actions, routing, testing, cheat sheet.

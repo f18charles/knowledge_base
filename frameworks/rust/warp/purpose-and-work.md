@@ -66,6 +66,17 @@ Warp compiles to a single static binary with an embedded hyper server; deploymen
 
 Against **Axum**, both sit on hyper and Tokio with typed handlers, but Axum uses tower `Service`/`Layer` and ordinary handler functions while Warp uses filter combinators and rejections — Warp is more compositional for small pipelines and more prone to inscrutable type errors in large route trees, and Axum has far more ecosystem momentum. Against **Actix Web**, Warp is runtime-agnostic Tokio with no macros or per-worker `App` factory, trading Actix's larger companion ecosystem and benchmark-leading throughput for simpler runtime semantics. Against **Rocket**, Warp has no attribute macros, guards, fairings, typed config, or built-in templates/WebSockets helpers beyond `warp::ws`; Rocket is more framework-guided, Warp more library-like. Against **Poem**, both are compact hyper frameworks, but Poem uses an `Endpoint` trait with `#[handler]` and first-party OpenAPI, while Warp's filter API is more distinctive and harder to staff for.
 
+## Dependencies and machine requirements
+
+- **Toolchain**: Rust stable via `rustup` + Cargo. Warp 0.4.x is the current stable line (0.4.0 in Aug 2025, 0.4.4 in Nov 2026; edition 2021) and declares no `rust-version` MSRV; it targets hyper 1.x/Tokio 1.x, and current Tokio 1.55 declares Rust 1.85 — treat recent stable Rust as the floor. The 0.3.x line described in the syntax note is edition 2018 on hyper 0.14, so check which major you are compiling against.
+- **Crate dependencies**: `warp` pulls in `hyper` 1.x, `tokio`, `futures-util`/`futures-channel`, `http`, `http-body-util`, `bytes`, `serde`/`serde_json` (for `body::json`/`query`), `pin-project`, and `tracing`/`log` for `warp::log`. Optional features add TLS (rustls), WebSockets, compression, and multipart.
+- **Persistence and validation crates**: `sqlx` (runtime-tokio + Postgres/MySQL/SQLite) or Diesel (+ `deadpool`/`r2d2`); `validator`/`garde` + `thiserror`; `serde`/`serde_json`.
+- **Native build prerequisites**: a C linker (`gcc`/`build-essential`/`clang`, Xcode CLT, or MSVC Build Tools); `pkg-config` + `libssl-dev` if you use `native-tls`/OpenSSL crates; `ring`/`aws-lc-rs` behind `rustls` need a C compiler (CMake for `aws-lc-sys`).
+- **External services**: none required by Warp itself; typical additions are PostgreSQL, Redis, and an OTLP collector.
+- **Dev machine**: 2+ cores and 8 GB RAM recommended; `target/` several GB (5–10 GB disk budget); filter-heavy generics make type checking and debug builds slower than minimal crates.
+- **Production runtime**: one static binary, typically 5–20 MB stripped (20–45 MB with sqlx/rustls); about 5–40 MB RSS minimal and 30–100 MB with pools/TLS/tracing. 1 vCPU / 64–256 MB for a small service; 2 vCPU / 512 MB+ for throughput.
+- **OS/arch**: Tier-1 Linux (x86_64, aarch64), macOS (x86_64, arm64), Windows (x86_64, MSVC). Static `musl` builds work for containers (musl target + linker); glibc builds need a compatible host glibc; bundle TLS roots for `scratch`/`distroless` images.
+
 ## Related notes
 
 - `frameworks/rust/warp/syntax.md` — filters, handlers, rejections, state, WebSockets, testing, cheat sheet.

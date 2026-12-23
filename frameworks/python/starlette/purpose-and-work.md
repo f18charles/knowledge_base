@@ -67,6 +67,17 @@ Starlette is deployed as an ASGI app under uvicorn, hypercorn, or granian, with 
 
 Against **FastAPI**, Starlette is the same ASGI core without the typed layer: you write manual parsing and validation, you have no dependency injection or OpenAPI, and you keep full control and a smaller dependency surface. Against **Flask**, Starlette is async-native and supports WebSockets, SSE, and lifespan out of the box, but lacks Flask's mature template/forms/session ecosystem and its long-stable API. Against **Django**, it is a toolkit rather than a full-stack framework: no ORM, admin, auth flows, or conventions. Against **aiohttp** or **Tornado**, Starlette is the ASGI-standard choice with the broadest middleware and server compatibility and the clearest path to FastAPI; aiohttp remains attractive when its client/server ecosystem is already in use.
 
+## Dependencies and machine requirements
+
+- **Runtime/SDK**: Starlette 0.37–0.41 require Python 3.8+; 0.47+ requires 3.9+, 1.0+ requires 3.10+, and the current 1.11 line requires 3.11+. Pick the floor that matches the line you pin (the 0.4x line this note describes is 3.8–3.9+). Use `pip`/`venv` or `uv`; the core needs no compiler.
+- **Framework packages**: the only required runtime dependency is `anyio` (current releases require Python 3.9+/3.10+); routing, requests, responses, middleware, WebSockets, and lifespan are bundled. `trio` is optional if you run AnyIO on Trio instead of asyncio.
+- **Common optional extras**: `itsdangerous` (`SessionMiddleware`), `jinja2` (`Jinja2Templates`), `python-multipart` (forms/files), `httpx` (`TestClient`/async tests), `uvicorn`/`hypercorn`/`granian` (ASGI server), and Pydantic if you add validation yourself.
+- **Typical stack additions (not required)**: SQLAlchemy async or `databases` + asyncpg/Motor, Alembic, Redis, `asgi-lifespan`, OpenTelemetry instrumentation.
+- **External services**: none required by Starlette itself.
+- **Dev machine**: 2 cores / 4 GB RAM; ~0.5–1 GB disk for the venv. `uvicorn[standard]`'s native extras (uvloop/httptools) ship wheels for common Linux/macOS platforms but not Windows.
+- **Production sizing**: ~60–200 MB RSS per ASGI worker for a typical service; long-lived WebSocket/SSE connections add modest per-connection memory but consume file descriptors and idle connections, so raise `ulimit -n`/container limits. 1 vCPU / 512 MB–1 GB for a small service; 2 vCPU / 2 GB+ for meaningful concurrency.
+- **OS/arch**: Linux (preferred, containers), macOS, and Windows for dev/prod; the core is pure Python, with optional native wheels (uvloop/httptools) on Linux/macOS only.
+
 ## Related notes
 
 - `frameworks/python/starlette/syntax.md` — routing, endpoints, middleware, WebSockets, streaming, testing, and cheat sheet.

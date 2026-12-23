@@ -74,6 +74,15 @@ Against **Echo**, Gin is similarly featured but uses a non-standard `*gin.Contex
 - Map validator errors to a stable field-error structure in one helper; use a custom error type for domain errors.
 - Disallow unknown JSON fields and cap body size where payload strictness matters; use `c.Copy()` for any goroutine work.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Go with modules (`go.mod`); Gin v1.10 requires Go 1.20+ and v1.11 releases may require a newer toolchain (check the `go` directive of the exact tag; Go 1.22+ recommended). Standard `go build`/`go test`; no code generation or annotation processing.
+- **Framework pieces:** only `github.com/gin-gonic/gin`, which uses the standard library's `net/http`; binding pulls in `go-playground/validator/v10` transitively. Typical additions: `gin-contrib/*` middleware (CORS, gzip, secure headers, rate limiting), `golang-jwt/jwt`, a logging library (`slog`/`zap`), and a DB toolkit (`pgx`, `sqlc`, GORM).
+- **External services:** none required by Gin itself. A typical stack adds PostgreSQL/MySQL; Redis and Kafka only if the application needs them.
+- **Machine (dev):** 1–2 GB RAM is plenty for Go tooling, `gopls`, and a running service; disk: Go module cache (hundreds of MB shared across projects) plus a ~15–25 MB binary.
+- **Machine (prod):** a Go service typically sits at 10–50 MB RSS idle and 64–256 MB under moderate load; 0.1–0.5 vCPU is often enough for a CRUD API. Tune with `GOGC`/`GOMEMLIMIT`; a 64–128 MB container is realistic for small services. Pure-Go builds (`CGO_ENABLED=0`) are static.
+- **OS / arch:** cross-compiles to Linux, macOS, and Windows on x64/arm64; deploy to scratch/distroless containers. A cgo driver (e.g., `mattn/go-sqlite3`) needs a C toolchain and loses fully static builds; `pgx` needs none.
+
 ## Related notes
 
 - `frameworks/go/gin/syntax.md` — routing, binding, middleware, testing, pitfalls.

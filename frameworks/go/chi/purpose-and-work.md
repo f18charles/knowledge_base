@@ -75,6 +75,15 @@ Against **Gin** and **Echo**, chi is the minimal, stdlib-first option: no bindin
 - Wrap observability with `otelhttp`/`promhttp` directly; mount `middleware.Profiler()` only behind admin auth.
 - Test with `httptest.NewRequest` + `NewRecorder` for handlers and `httptest.NewServer` for client behaviour.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Go with modules. Current chi v5.2.x releases require Go 1.20+ (older v5 minors supported earlier Go versions — check `go.mod`); Go 1.22+ recommended. Standard `go build`/`go test`; no code generation, no cgo.
+- **Framework pieces:** `github.com/go-chi/chi/v5` alone has zero external dependencies; `chi/v5/middleware` ships with it. Typical additions: `go-chi/render` for JSON/XML responders, `go-playground/validator`, `otelhttp`/`promhttp` for observability, and any data toolkit (`pgx`, `sqlc`, GORM) or `goose`/`golang-migrate` for migrations.
+- **External services:** none required by chi itself. A typical stack adds PostgreSQL/MySQL; caches and brokers are optional application choices.
+- **Machine (dev):** 1–2 GB RAM; disk: shared Go module cache plus an ~8–15 MB binary.
+- **Machine (prod):** the lightest Go profile here: ~10–40 MB RSS idle, 32–128 MB typical under load, 0.1–0.25 vCPU for a small API; 32–64 MB containers are realistic. Pure-Go static binary (`CGO_ENABLED=0`).
+- **OS / arch:** cross-compiles to Linux, macOS, Windows (x64/arm64); scratch/distroless containers work. No platform-specific features; HTTP/2 over TLS comes from the standard library.
+
 ## Related notes
 
 - `frameworks/go/chi/syntax.md` — routing, middleware, helpers, graceful shutdown, tests, pitfalls.

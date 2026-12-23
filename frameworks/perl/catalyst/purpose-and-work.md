@@ -72,6 +72,17 @@ Catalyst apps deploy as PSGI applications: `app.psgi` builds the app (`Shop->psg
 
 Against **Mojolicious**, Catalyst is the heavier, older MVC framework: DBIx::Class models, Template Toolkit views, Moose components, and a huge CPAN plugin ecosystem, but no built-in event loop, WebSockets, or non-blocking I/O — while Mojolicious is dependency-light, realtime-first, and async. Against **Dancer2**, Catalyst is more structured (explicit MVC components, chained dispatch, Moose) and heavier to set up, whereas Dancer2 is a minimal route-DSL framework closer to Flask/Sinatra. Against **Plack**, Catalyst is a full application framework that runs on PSGI; Plack is the middleware/server toolkit underneath. Relative to modern non-Perl stacks, Catalyst's closest analogues are classic MVC frameworks like Catalyst-era Rails or Spring MVC before async/reactive shifts.
 
+## Dependencies and machine requirements
+
+- **Perl:** Catalyst-Runtime 5.90xx declares **Perl 5.8.3+** in its META, but real-world use targets **Perl 5.16+ (5.26–5.40 recommended)** — modern Moose, DBIx::Class, Template Toolkit, and CPAN tooling assume a maintained Perl. Core prerequisites come from CPAN and are installed automatically by cpanm.
+- **Core Perl modules:** `Moose` ≥ 2.14, `MooseX::Getopt`, `MooseX::MethodAttributes`, `Plack` ≥ 0.9991, `HTTP::Body`, `HTTP::Request`/`HTTP::Response`, `LWP`, `URI`, `JSON::MaybeXS`, `Path::Class`, `Tree::Simple`, `Try::Tiny`, `namespace::clean`, `MIME::Base64`, `Encode` — a sizeable pure-Perl dependency tree.
+- **Perl modules for a working app (separate dists):** `Catalyst::Devel` (`catalyst.pl`, `shop_create.pl`), `Catalyst::Action::RenderView`, `Catalyst::View::TT` + `Template`, `Catalyst::View::JSON`, `Catalyst::Model::DBIC::Schema` + `DBIx::Class` + `DBD::Pg`/`DBD::mysql`, `Catalyst::Plugin::Session` + a store, `Catalyst::Authentication::Store::DBIx::Class`, `Starman` for production.
+- **System packages (Debian/Ubuntu example):** `build-essential cpanminus libpq-dev libmysqlclient-dev libssl-dev` — a C compiler and `make` for XS modules such as `DBD::Pg`/`DBD::mysql` (plus the DB client headers); add `libexpat1-dev`/`libgd-dev` only for optional XML/image add-ons. macOS: Xcode CLT; Windows: Strawberry Perl (some CPAN modules need extra work on Windows, so Linux/macOS is smoother).
+- **External services:** none required to boot the framework. PostgreSQL/MySQL/SQLite when models use DBIx::Class; Redis/DBIC/file store for sessions if not using cookie sessions; TLS certificates only if the app terminates HTTPS itself (usually nginx does).
+- **Machine (dev):** 2 cores / 4 GB RAM minimum (8 GB comfortable when installing the long CPAN chain and compiling templates/DBIC classes). Disk ~0.5–1.5 GB for Perl, modules, and build artifacts.
+- **Machine (prod):** Starman workers are heavy because each loads Moose, DBIC, and plugins — budget **~80–200 MB RSS per worker**, so 4 workers already use ≈ 0.5–1 GB. Typical sizing: 2 vCPU / 2–4 GB for a modest app; 4+ vCPU / 4–8 GB for busier ones. Handlers block, so scale by adding workers (and DB connections), not just CPU.
+- **OS / architecture:** Linux (preferred), macOS, BSD, Windows via Strawberry Perl (less tested); x86-64 and ARM; containers running `plackup -s Starman app.psgi`, typically behind nginx for TLS and static files.
+
 ## Related notes
 
 - `frameworks/perl/catalyst/syntax.md` — app setup, controllers, dispatch, DBIC models, Plack middleware, testing.

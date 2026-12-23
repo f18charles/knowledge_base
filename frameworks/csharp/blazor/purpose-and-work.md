@@ -88,6 +88,17 @@ Blazor itself is C#/.NET — components, routing, validation, DI, and state are 
 
 Against **ASP.NET Core MVC/Razor Pages**, Blazor replaces per-page controllers/views with reusable stateful components, but costs a renderer, a SignalR circuit (Server), or a WASM download. Against **React/Angular/Vue + an ASP.NET Core API**, Blazor removes the second language and the client API contract duplication, at the price of a smaller component ecosystem and a browser runtime that is heavier than a tuned JS bundle. Against **ServiceStack**, Blazor is a pure UI layer; ServiceStack can expose its typed API and AutoQuery/Blazor components beneath a Blazor front end, but nothing in Blazor depends on it.
 
+## Dependencies and machine requirements
+
+- **Runtime/toolchain** — .NET SDK 8.0+ (LTS 8/10 recommended; Blazor is part of ASP.NET Core, so there is no separate runtime install); target `net8.0`/`net9.0`/`net10.0`. The `.Client` WASM project uses `Microsoft.NET.Sdk.BlazorWebAssembly`; Blazor Hybrid needs a MAUI workload (`dotnet workload install maui`) or WPF/WinForms on Windows. Visual Studio, Rider, or VS Code are optional editors.
+- **Framework packages** — `Microsoft.AspNetCore.Components.Web`, `...WebAssembly`, and `...WebAssembly.Authentication` come from the shared framework/NuGet; `blazor.web.js` is served by the host. WASM AOT/trimming requires `RunAOTCompilation` plus the `wasm-tools` workload (`dotnet workload install wasm-tools`). Optional/test packages: bUnit, `Microsoft.Playwright`, and a SignalR backplane package (e.g., Azure SignalR) for scaled Server mode.
+- **Server/browser** — Static SSR needs only the ASP.NET Core host. Interactive Server requires WebSockets (long-polling/SSE fallback) and a modern browser; WebAssembly requires WebAssembly support in an evergreen browser plus static hosting/CDN; Hybrid needs the platform WebView (WebView2 on Windows, MAUI WebView on mobile/macOS).
+- **External services** — none for Static SSR. Interactive apps typically call an API or, in Server mode, use EF Core against SQL Server/PostgreSQL/SQLite directly; Redis/Azure SignalR plus sticky sessions is needed for multi-instance Server circuits; no queue is required.
+- **Dev machine (guidance, workload-dependent)** — 8 GB RAM minimum, 16 GB recommended (IDE + browser + WASM builds); WASM AOT publish is CPU- and memory-heavy (8+ GB RAM, several minutes); 4+ GB free disk for SDK/workloads and build output.
+- **Production sizing (guidance)** — Web App baseline 256–512 MB RAM; Server mode must budget memory per active circuit (tens of KB at idle, hundreds of KB to MBs with component state) and per-user CPU, so sizing depends on concurrent users. WASM is static hosting with a ~1–3 MB compressed download (larger with AOT); enable gzip/brotli.
+- **OS/architecture/servers** — server side: Windows/macOS/Linux (x64/ARM64), Kestrel or Kestrel-in-container, IIS, or Nginx/Caddy with WebSockets and proxy timeouts configured. Hybrid: MAUI targets Android/iOS/macOS/Windows; WPF/WinForms are Windows-only. Linux hosts still need ICU (`libicu`) unless invariant globalization is set.
+- **Caveats** — NativeAOT does not apply to Blazor Web App/Server/WASM hosts (WASM uses its own AOT/trimming); Server circuits depend on a stable WebSocket path (proxies, load balancers, idle timeouts); IIS/Nginx must forward WebSockets and long timeouts.
+
 ## Related notes
 
 - `frameworks/csharp/blazor/syntax.md` — components, render modes, forms, interop, and testing.

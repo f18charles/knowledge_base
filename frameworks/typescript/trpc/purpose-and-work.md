@@ -87,6 +87,17 @@ Against REST/OpenAPI + generated clients, tRPC removes codegen and spec drift bu
 
 tRPC assumes TypeScript end to end. The server routers can be written in JavaScript and the HTTP transport works fine, but the client cannot import a meaningful `AppRouter` type from JS (everything becomes `any`) and input/output shapes are not inferred — which removes the only reason to choose tRPC over a thin fetch wrapper. JavaScript consumers (mobile, scripts, partners) are better served by exposing REST/OpenAPI alongside tRPC. JavaScript is therefore a technical possibility, not a supported design center.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** Node.js 18+ for the server adapters (20+ recommended; Bun/Deno/Workers work through the Fetch adapter); React 18+ on the client with `@trpc/tanstack-react-query`. TypeScript 5.x with `strict: true` is effectively mandatory (v11 relies on strict inference and Standard Schema types). npm, pnpm, yarn, or bun.
+- **Required packages:** `@trpc/server` (server), `@trpc/client` (links, vanilla client); for React + TanStack Query: `@trpc/tanstack-react-query` plus `@tanstack/react-query` v5. No validator is bundled: add `zod` (v3/v4), `valibot`, or `arktype` for `.input()` schemas.
+- **Typical additions:** `superjson` (only when the transformer is enabled — it must be installed and configured on both ends), `@trpc/next` for the legacy Pages Router, `trpc-to-openapi` if non-TS consumers need REST/OpenAPI, your DB driver/ORM inside context.
+- **External services:** none required by tRPC itself — it mounts inside your existing HTTP host. A database/session store is needed only for what your procedures do; Redis is not implied (only for multi-instance fan-out of subscriptions).
+- **Browsers:** any browser that runs React 18+ and TanStack Query 5 (evergreen). The client bundle gains the tRPC client plus any shared validator code imported into client modules — keep schemas in a shared package and watch bundle size.
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64; nothing native in tRPC itself. Serverless/edge works through the Fetch adapter, where cold start is the host's cost.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended for a full-stack monorepo — `tsserver` is the main memory consumer on large routers and can reach 1–3 GB on big projects; 2+ CPU cores.
+- **Build / production:** no codegen step to run; type-checking the shared router is the expensive part (budget the memory of a normal `tsc` build, 2–4 GB on large monorepos). Production memory is whatever the host framework uses (typically 100–300 MB Node RSS).
+
 ## Related notes
 
 - `frameworks/typescript/trpc/syntax.md` — routers, context, middleware, client, tests.

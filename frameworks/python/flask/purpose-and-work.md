@@ -65,6 +65,17 @@ Flask apps are WSGI callables, so they run under any WSGI server. Gunicorn with 
 
 Against **Django**, Flask is the opposite trade: you keep full control over the ORM, auth, and project layout and pay with more assembly and fewer security defaults, while Django provides all of that in one release cadence. Against **FastAPI**, Flask is sync-first, extension-driven, and template-friendly, with no built-in validation/OpenAPI/DI; FastAPI is async-native and typed but API-centric. Against **Starlette**, both are minimal and leave data/persistence to you, but Starlette is ASGI-native with WebSockets/SSE from the start and Flask is WSGI with a mature template/session/request-context model. Against **Pyramid**, Flask is smaller and more convention-light, while Pyramid adds explicit configuration, traversal routing, and security policies. Flask's niche is stable, comprehensible, sync web apps where the team wants to choose its own data and auth layers.
 
+## Dependencies and machine requirements
+
+- **Runtime/SDK**: Flask 3.0 requires Python 3.8+; Flask 3.1 (current) requires Python 3.9+, and current Werkzeug 3.1 also requires 3.9+. Latest Click (8.5+) and other transitive packages have their own, newer floors, so Python 3.10+ is the comfortable choice in 2026. Use `pip`/`venv` or `uv`; no compiler is needed when wheels exist.
+- **Framework packages**: `werkzeug` (routing/WSGI), `jinja2` (+ `markupsafe`), `click` (CLI), `itsdangerous` (sessions), and `blinker` (signals) are installed automatically; the async extra `flask[async]` adds `asgiref`.
+- **Server dependencies**: Flask ships only a development server; production needs a WSGI server — `gunicorn` (POSIX) or `waitress` (cross-platform) — and optionally `uvicorn` plus a WSGI-to-ASGI adapter; `python-dotenv` enables `.env` loading for the `flask` CLI.
+- **Typical stack additions (not required)**: Flask-SQLAlchemy + Flask-Migrate/Alembic, Pydantic or marshmallow, Flask-Login, Flask-WTF, Flask-CORS; `psycopg[binary]` for PostgreSQL or stdlib `sqlite3` locally.
+- **External services**: none required by Flask itself; a database, Redis (cache/session/rate limiting), and Celery/RQ are typical application additions.
+- **Dev machine**: 2 cores / 4 GB RAM is comfortable; ~0.5–1 GB disk for the venv. `markupsafe` has wheels for common platforms; source builds need a C compiler.
+- **Production sizing**: ~60–200 MB RSS per sync worker for small apps (200–400 MB for larger apps/templates); each sync worker serves one request at a time, and threaded/gevent workers trade memory for concurrency. 1 vCPU / 512 MB–1 GB is a minimal footprint; 2 vCPU / 2 GB is a reasonable small-service baseline.
+- **OS/arch**: Linux/macOS/Windows for development; gunicorn is POSIX-only, so Windows production uses waitress or a container. The stack is pure Python (wheels cover common platforms; other architectures may compile MarkupSafe from source).
+
 ## Related notes
 
 - `frameworks/python/flask/syntax.md` — app factory, blueprints, hooks, validation, SQLAlchemy, testing.

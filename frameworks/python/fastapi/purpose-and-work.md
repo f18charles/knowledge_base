@@ -66,6 +66,17 @@ The runtime unit is an ASGI worker process, usually one per CPU core, with uvico
 
 Against **Flask**, FastAPI is async-native and typed: validation, serialization, and docs are automatic, but you give up Flask's long stable history, sync simplicity, and Jinja-first SSR ergonomics. Against **Django**, it is a lean API layer with no ORM, admin, or user system, and it embraces async rather than adding it onto a sync core. Against **Starlette**, FastAPI adds the parts that make an API framework: Pydantic validation, dependency injection, OpenAPI generation, and parameter extraction — while inheriting Starlette's middleware, WebSockets, and responses. Against **Litestar** or **BlackSheep**, it is the larger ecosystem and the more widely documented option, with dependencies on Pydantic's release cadence as the trade-off.
 
+## Dependencies and machine requirements
+
+- **Runtime/SDK**: FastAPI 0.11x declares Python 3.8+, but current Pydantic v2 sets the real floor: Pydantic 2.11+ requires Python 3.9+, 2.14 requires 3.10+; FastAPI's current line (0.16x, 2026) requires Python 3.11+. Use `pip`/`venv` or `uv`; `pip install "fastapi[standard]"` pulls the CLI and server extras.
+- **Framework packages**: `starlette` (ASGI routing/middleware) and `pydantic` v2 (+ `pydantic-core`, a compiled Rust extension distributed as wheels) are required; `typing-extensions` comes along. Optional: `python-multipart` (forms/files), `email-validator` (`EmailStr`), `pydantic-settings` (config).
+- **Server and test dependencies**: an ASGI server — `uvicorn[standard]` (or hypercorn/granian; uvloop/httptools are skipped on Windows) — and `httpx` for `TestClient`/async tests.
+- **Typical data stack (not required)**: SQLAlchemy 2.x async + `asyncpg`/`psycopg` + Alembic, or SQLModel/Tortoise; `redis`; Celery/RQ/Arq for durable jobs.
+- **External services**: none required by FastAPI itself (it is an ASGI library; `/docs` and the OpenAPI schema are in-process). A database and Redis/broker are typical application additions.
+- **Dev machine**: 2 cores / 4 GB RAM is comfortable; ~1 GB disk for the venv + dependencies. `pydantic-core` ships wheels for CPython on Linux/macOS/Windows x86_64 and arm64 — no Rust toolchain is needed unless pip builds from source.
+- **Production sizing**: ~80–300 MB RSS per uvicorn worker for a typical API (heavy models or large JSON can exceed 500 MB); async workers hold many concurrent I/O requests per process. 1 vCPU / 1 GB is a bare minimum; 2 vCPU / 2–4 GB is a sensible starting point, one worker per core.
+- **OS/arch**: Linux (containers), macOS and Windows for dev; Windows runs uvicorn fine, but gunicorn is POSIX-only (run uvicorn directly or in a container). Native wheels cover the common platforms; unusual architectures may need a Rust toolchain for `pydantic-core`.
+
 ## Related notes
 
 - `frameworks/python/fastapi/syntax.md` — annotated parameters, dependencies, Pydantic v2, errors, and testing.

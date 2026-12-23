@@ -71,6 +71,16 @@ Against **Spring Boot**, Quarkus trades ecosystem breadth and hiring familiarity
 - Pick Panache active-record or repository style per domain, not both; keep `@Transactional` at the service boundary.
 - Run `@QuarkusTest` with RestAssured and `@QuarkusIntegrationTest` against the packaged jar; build native only when startup/memory numbers justify it.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** JDK 17+ for Quarkus 3.x (21/25 recommended); Maven 3.8.6+ (recommended, with the Quarkus Maven plugin) or Gradle. Build-time augmentation is mandatory: the plugin runs extension build steps, generates ArC bytecode, and indexes application classes with Jandex — there is no runtime classpath scanner.
+- **Framework pieces:** `quarkus-rest` + `quarkus-rest-jackson` (JAX-RS on Vert.x/Netty), `quarkus-arc` (CDI, pulled in transitively); typical additions: `quarkus-hibernate-orm-panache`, `quarkus-jdbc-postgresql`, `quarkus-flyway`, `quarkus-hibernate-validator`, `quarkus-smallrye-health`, `quarkus-micrometer-registry-prometheus`, `quarkus-oidc`.
+- **External services:** none required by Quarkus itself. Dev Services starts PostgreSQL/Kafka/Redis containers automatically in dev/test when the extension is present and no URL is configured — that needs a running Docker or Podman daemon. Production typically adds PostgreSQL, Kafka, and/or Redis.
+- **Machine (dev):** 2 GB RAM minimum (4–8 GB comfortable with IDE, dev mode, and one or two Dev Services containers). Disk: JDK/Maven plus ~100–300 MB of Maven cache per project.
+- **Machine (prod):** fast-jar: 128–512 MB heap is a reasonable small-service starting point, 0.25–1 vCPU, 256–512 MB container; artifact ~40–100 MB. Native executable: tens of MB RSS and ~30–100 ms startup, often a 64–256 MB container.
+- **OS / arch:** JVM mode runs on Linux, macOS, and Windows (x64/arm64). Native builds run on Linux/macOS; on Windows use a container build (Docker/Podman with WSL2).
+- **Native prerequisites:** Mandrel or GraalVM (matched to the Quarkus LTS line), the `native` Maven/Gradle profile, a C toolchain (GCC/Clang, glibc or musl) or Docker for container builds, and 6–8+ GB RAM; native compilation takes minutes and belongs in CI, not the dev loop.
+
 ## Related notes
 
 - `frameworks/java/quarkus/syntax.md` — annotations, code, cheat sheet, pitfalls.

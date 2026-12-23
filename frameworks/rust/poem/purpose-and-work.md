@@ -70,6 +70,18 @@ Poem compiles to a single static binary with an embedded hyper 1.x/Tokio server:
 
 Against **Axum**, Poem is a single integrated framework with its own `Endpoint` trait, `Route`, `.with`/`.around` middleware, and first-party OpenAPI; Axum is thinner, composes with tower/hyper layers and the broader ecosystem, and leaves OpenAPI to `utoipa`/`aide`. Against **Actix Web**, Poem is smaller and simpler, with no per-worker `App` factory or `LocalSet` runtime rules and a more modern trait design; Actix has more built-in server tuning, a larger companion ecosystem, and benchmark-leading performance. Against **Rocket**, Poem is less macro-heavy and has first-party OpenAPI, while Rocket has typed guards, responders, fairings, typed config, templates, and a longer track record. Against **Warp**, both are compact hyper/Tokio frameworks, but Poem's `#[handler]` + extractor API is more conventional than filter combinators and comes with `poem-openapi`. Against Python frameworks, Poem trades iteration speed for Rust performance and safety, and its handler style feels closer to FastAPI than the other Rust frameworks.
 
+## Dependencies and machine requirements
+
+- **Toolchain**: Rust stable via `rustup` + Cargo. Poem 3.1.12 declares MSRV Rust 1.85 and edition 2024 (3.0.0 declared 1.75 and edition 2021); edition 2024 itself requires Cargo/Rust 1.85+, so older toolchains cannot build 3.1.x.
+- **Crate dependencies**: `poem` pulls in `tokio`, `hyper` 1.x, `http`, `http-body-util`, `bytes`, `futures-util`, `pin-project-lite`, `serde`/`serde_json` (for `Json`), `serde_urlencoded`, `mime`, and `tracing` (used by the tracing middleware). OpenAPI is the separate `poem-openapi` 5.x crate, which must stay version-matched to Poem 3.x and adds `serde`, `serde_json`, `indexmap`, and friends.
+- **Optional cargo features**: server/Tokio (default), plus `websocket`, `sse`, `multipart`, `compression`, `static-files`, `cookie`, `session` (with Redis/SQLx session backends), `csrf`, `cors`, `requestid`, `size-limit`, `normalize-path`, `embedded`, and `opentelemetry` — enable only what you use to keep build time and binary size down.
+- **Persistence and validation crates**: `sqlx` 0.8/0.9 (runtime-tokio + Postgres/MySQL/SQLite) or Diesel + `deadpool`/`r2d2`; `validator`/`garde` + `thiserror`; `tracing`/`tracing-subscriber`.
+- **Native build prerequisites**: a C linker (`gcc`/`build-essential`/`clang`, Xcode CLT, or MSVC Build Tools); `pkg-config` + `libssl-dev` if using OpenSSL/`native-tls`, while `rustls` (`ring`/`aws-lc-rs`) still compiles C/assembly (CMake for `aws-lc-sys`). `sqlx` compile-time macros need `DATABASE_URL` or offline `.sqlx` data.
+- **External services**: none required by Poem itself; typical additions are PostgreSQL, Redis (caching/sessions), and an OTLP collector for OpenTelemetry.
+- **Dev machine**: 2+ cores and 8 GB RAM recommended; `target/` several GB (5–10 GB disk budget). Edition-2024 and proc-macro-heavy crates (`sqlx`, `poem-openapi`, `serde`) dominate compile time.
+- **Production runtime**: one static binary, typically 5–25 MB stripped (20–45 MB with sqlx/rustls/OpenTelemetry); about 5–40 MB RSS minimal and 30–100 MB with pools/TLS/tracing. 1 vCPU / 64–256 MB for a small service; 2 vCPU / 512 MB+ for throughput.
+- **OS/arch**: Tier-1 Linux (x86_64, aarch64), macOS (x86_64, arm64), Windows (x86_64, MSVC). Static `musl` builds work for containers (musl target + linker); glibc builds need a compatible host glibc; bundle TLS roots for `scratch`/`distroless` images.
+
 ## Related notes
 
 - `frameworks/rust/poem/syntax.md` — routes, handlers, extractors, errors, middleware, OpenAPI, testing, cheat sheet.

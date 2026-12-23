@@ -72,6 +72,18 @@ One native binary per service, started directly under systemd or in a container.
 
 Against **Drogon**, Crow is smaller and simpler to embed — header-only, no build of the framework, Flask-like handlers — but it has no ORM, DB pools, coroutines, or filters-as-classes, and its handlers block worker threads rather than suspending on async I/O. Against **Pistache**, both are lean routers; Crow is header-only and template-heavy with JSON/Mustache in-tree, while Pistache ships as a compiled library with a REST-description router and an explicit response writer. Against **POCO** and **Qt**, Crow is not a general toolkit or app framework at all — just HTTP.
 
+## Dependencies and machine requirements
+
+- **Toolchain:** C++17 required (Crow 1.3.x; older 1.x lines advertised C++11/14, and pre-1.0 single-header Crow differed); GCC 9+, Clang 10+, MSVC 2019+ recommended. CMake 3.15+; Crow is an INTERFACE library (`Crow::Crow`) — nothing in Crow itself is compiled or linked.
+- **Required libraries:** an Asio implementation. Default is standalone Asio via `find_package(asio)` (e.g. `libasio-dev`); configure with `-DCROW_USE_BOOST=ON` to use Boost 1.64+ (Boost.Asio, Boost.System, Boost.DateTime). The HTTP parser, query-string parser, SHA1, and JSON code are vendored in the headers.
+- **Optional libraries:** OpenSSL (`-DCROW_ENABLE_SSL=ON` for HTTPS/`wss://`), zlib (`-DCROW_ENABLE_COMPRESSION=ON`), and Python 3 only if you generate the amalgamated `crow_all.h`.
+- **System packages (Debian/Ubuntu example):** `build-essential cmake libasio-dev`; add `libssl-dev zlib1g-dev` for SSL/compression, or the Boost dev packages for the Boost variant. Windows: MSVC Build Tools + vcpkg or standalone Asio headers; macOS: Xcode CLT + Homebrew.
+- **External services:** none. Crow has no data layer, so a database/cache is needed only if your handlers use one (libpqxx, sqlite3, a Redis client, etc. — your choice).
+- **Machine (dev):** 2 cores / 4 GB RAM minimum; 8 GB+ recommended because header-only Crow is recompiled into every translation unit that includes it, and template-heavy builds are slow and memory-hungry. Disk ~1 GB for toolchain + Asio; build trees of a few GB.
+- **Machine (prod):** tiny runtime — a few-MB binary plus tens of MB RSS and one stack per pool worker. A small service fits in 1 vCPU / 256–512 MB; size memory by `.concurrency()` × per-thread state and your DB pool.
+- **OS / architecture:** Linux, macOS, Windows, BSD — anywhere standalone Asio/Boost.Asio and a C++17 compiler run; x86-64 and ARM.
+- **Runtime deps on target:** none beyond the C/C++ runtime and OS networking libraries; OpenSSL/zlib shared libraries only when compiled with SSL/compression.
+
 ## Related notes
 
 - `frameworks/cpp/crow/syntax.md` — routes, middleware, JSON, streaming, testing.

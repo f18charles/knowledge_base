@@ -81,4 +81,19 @@ Modern Angular requires TypeScript. AngularJS (1.x, 2010–2022) was JavaScript 
 ## Dependencies and machine requirements
 
 - **Runtime / toolchain:** Node.js 20.19+ or 22.12+ for Angular 20 (each Angular major pins a Node range per its support policy); npm (default), pnpm, yarn, or bun. No Node.js at runtime for a CSR build. TypeScript in the range Angular pins (Angular 20: ~5.8).
-- **Required packages:** `@angular/core`, `@angular/common`, `@angular/platform-browser`, `@angular/router` (routing is first-party, no separate router package), `rxjs`, `tslib`. Dev: `@angular/cli` + `@angular/build` (Vite/esbuild builder), `typescript`, and `zone.js`
+- **Required packages:** `@angular/core`, `@angular/common`, `@angular/platform-browser`, `@angular/router` (routing is first-party, no separate router package), `rxjs`, `tslib`. Dev: `@angular/cli` + `@angular/build` (Vite/esbuild builder), `typescript`, and `zone.js` only if you stay zone-based (zoneless apps do not need it).
+- **Typical additions:** `@angular/ssr` (SSR/prerender), Angular Material or another UI kit, `@ngrx/store`/`@ngrx/signals`, Tailwind via PostCSS, `angular-eslint`, Vitest or Jasmine for tests.
+- **External services:** none required by the framework itself — `HttpClient` calls whatever API you point it at; SSR needs a Node host but no DB or broker.
+- **Browsers:** evergreen Chrome, Edge, Firefox, Safari (desktop + mobile); no IE11 (dropped in Angular 13). Angular 20 emits ES2022 by default, so older targets need extra polyfills/build config. Signals need no `Proxy` support.
+- **OS / architecture:** Windows, macOS, Linux, WSL2, Docker; x64 and ARM64. No Python/C toolchain — esbuild and the Angular compiler ship prebuilt binaries; native deps only if you add them.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended (IDE + `ng serve` + browser + the occasional `ng build`); 2–4 CPU cores; 2–4 GB disk for `node_modules` and `.angular/cache`. `ng serve` typically uses 0.5–1.5 GB depending on app size.
+- **Build / CI / production:** `ng build` is memory-hungry on large workspaces — budget 4 GB+ RAM (set `NODE_OPTIONS=--max-old-space-size=4096`). Production is static files on any CDN, or a Node process (~200–400 MB RSS) when using `@angular/ssr`.
+
+## Related notes
+
+- `frameworks/typescript/angular/syntax.md` — components, signals, DI, router, forms, tests.
+- `frameworks/typescript/angular/strengths-and-weaknesses.md` — verdict and trade-offs.
+- `languages/typescript/syntax.md` — decorators, generics, classes.
+- `frameworks/typescript/nestjs/` — the same decorator/DI philosophy on the server.
+- `frameworks/javascript/vue/` and `frameworks/javascript/react/` — lighter SPA alternatives.
+- `frameworks/typescript/nextjs/` and `frameworks/javascript/sveltekit/` — full-stack meta-framework alternatives.

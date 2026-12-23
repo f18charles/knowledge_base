@@ -84,6 +84,17 @@ Against **React**, Vue offers a template-first SFC model with built-in reactivit
 
 Vue 3 is written in TypeScript and ships first-class types. Type teams add `<script setup lang="ts">`, type-only macros `const props = defineProps<Props>()` and `defineEmits<{ change: [value: number] }>()`, typed `ref<T>()`, typed Pinia stores (`defineStore` with setup syntax infers state/getters/actions), and augment `RouteMeta`/`ComponentCustomProperties` via module augmentation. `vue-tsc` type-checks both script and template (replacing `tsc` in the build/CI check), and "Vue - Official" (formerly Volar) provides template intellisense. `create-vue` offers TS by default when selected. Template type-checking is weaker than pure TS code: slot props, generic components, dynamic `<component :is>` and third-party untyped globals can degrade to `any`, so boundary validation (Zod etc.) still matters at runtime.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** none in the browser — Vue compiles to plain JS. Build tooling needs Node.js 18+ (Vite 5/6) or 20.19+/22.12+ (Vite 7); npm, pnpm, yarn, or bun. TypeScript 5.x is optional (`vue-tsc`, `@vue/tsconfig`, `<script setup lang="ts">`).
+- **Required packages:** `vue` (3.5.x) only — the core includes the reactivity system, template compiler, and runtime. Routing is separate: `vue-router` 4; shared state beyond composables needs `pinia` (utilities: `@vueuse/core`).
+- **Typical additions:** `vue-router`, `pinia`, `@vitejs/plugin-vue` and `vite` (devDependencies); Nuxt on top for SSR/file routing; UI kits (Vuetify, PrimeVue, Element Plus, shadcn-vue); `@vue/test-utils` + Vitest + Playwright; ESLint + Prettier.
+- **External services:** none required by Vue itself; a browser app talks to an HTTP API, and Nuxt adds its own Node server requirement.
+- **Browsers:** evergreen Chrome, Edge, Firefox, Safari and mobile browsers. Vue 3 requires **ES2015+ and `Proxy`** (IE11 is not supported — Vue 2.7 was the last IE-compatible line); legacy targets need `@vitejs/plugin-legacy`.
+- **OS / architecture:** Windows, macOS, Linux for development; any OS with a modern browser at runtime. Vite/esbuild/Rollup binaries are prebuilt for x64/ARM64; no compiler needed.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended with browser, IDE, and `vite dev` (typically 200–500 MB RSS); 2 CPU cores; ~1–2 GB disk for `node_modules` and Vite's cache. Production cost is the client bundle (Vue 3 runtime core is roughly 34 KB min+gzip before app code).
+- **Production / CI:** `vite build` peaks around 1–2 GB RAM on large apps; output is static files for any CDN/static host (or a Node/edge server when you add SSR via Nuxt/Vite SSR).
+
 ## Related notes
 
 - `frameworks/javascript/vue/syntax.md` — SFCs, Composition API, routing, errors, testing and the API cheat sheet.

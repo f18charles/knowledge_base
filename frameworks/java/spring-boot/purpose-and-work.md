@@ -71,6 +71,16 @@ Against **Quarkus** and **Micronaut**, Spring Boot does more at runtime and less
 - Test with slices (`@WebMvcTest`, `@DataJpaTest`) plus `@SpringBootTest` + Testcontainers `@ServiceConnection`; boot the context in CI to catch wiring errors.
 - Decide concurrency explicitly: virtual threads for blocking I/O, tuned executors with `@Async`, or WebFlux for non-blocking streams.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** JDK 17+ for Spring Boot 3.x (Boot 4.0 / Spring Framework 7 also baseline Java 17); use JDK 21 or 25. Maven 3.6.3+ or Gradle 8.x. No annotation processor is required for core.
+- **Framework pieces:** `spring-boot-starter-web` brings Spring MVC, embedded Tomcat 10.1 (Jakarta Servlet 6), Jackson, and validation APIs; `starter-webflux` swaps in Reactor Netty. Add `starter-data-jpa` (+ a JDBC driver), `flyway-core`, `starter-validation`, `starter-security`, `starter-actuator`, and `starter-test` as needed.
+- **External services:** none required by Boot itself — embedded Tomcat and an in-memory DB (H2) can run standalone. A typical stack adds PostgreSQL/MySQL, Redis, and Kafka/RabbitMQ.
+- **Machine (dev):** 2 GB RAM minimum for IDE + Maven/Gradle + one app; 4–8 GB comfortable. Disk: ~300–500 MB for JDK/Maven caches plus ~50–150 MB per app's dependencies.
+- **Machine (prod):** JVM 512 MB–1 GB heap per service as a starting point, 0.5–1 vCPU, 256–512 MB container overhead; fat jar is ~30–80 MB. Measure before sizing; GC choice affects headroom.
+- **OS / arch:** tier-1 on Linux, macOS, and Windows (x64/arm64); JVM bytecode is portable. Container images (Temurin, Corretto, distroless) are standard; no OS-specific code needed.
+- **Native / extras:** native-image builds need GraalVM or Mandrel 21/25, the `native-maven-plugin`, a C toolchain (GCC or Clang with zlib), and 8+ GB RAM; use Docker for container builds. Testcontainers-style integration tests need Docker or Podman.
+
 ## Related notes
 
 - `frameworks/java/spring-boot/syntax.md` — annotations, code, cheat sheet, pitfalls.

@@ -70,6 +70,17 @@ Development: `plackup -r app.psgi` (single-process `HTTP::Server::PSGI` with rel
 
 Plack is not a competitor to Mojolicious, Catalyst, or Dancer2 so much as the ground they stand on: all three run on PSGI, and Plack middleware can wrap any of them. Compared with writing raw CGI/mod_perl handlers, Plack gives a portable interface, middleware, and modern servers. Compared with Mojolicious's self-contained stack (own event loop, server, client), Plack is only the interface and toolkit — it does not provide routing, realtime, or async APIs; those come from frameworks. In Ruby/Python terms, Plack is Rack + Rack::Builder + rackup, and PSGI is Rack/WSGI.
 
+## Dependencies and machine requirements
+
+- **Perl:** current Plack 1.0057 requires **Perl 5.12+** (the older "5.8.1" minimum quoted in many tutorials is outdated — check the META of the version you pin). Plack and nearly all of its prerequisites are pure Perl.
+- **Dependencies (from CPAN, installed by cpanm):** `HTTP::Message`, `HTTP::Headers::Fast`, `HTTP::Entity::Parser`, `HTTP::Tiny`, `URI`, `Hash::MultiValue`, `WWW::Form::UrlEncoded`, `Stream::Buffered`, `Cookie::Baker`, `Devel::StackTrace` (+ `::AsHTML`), `Apache::LogFormat::Compiler`, `Filesys::Notify::Simple`, `Test::TCP`, `Try::Tiny`, `File::ShareDir`, `Pod::Usage`.
+- **Optional servers/tools (separate dists):** `Starman` (preforking; pure Perl + `Net::Server`), `Twiggy` (AnyEvent event loop; optionally `EV`, XS), `FCGI`/`FCGI::ProcManager` (XS), `Plack::Middleware::Session` and other middleware, `Log::Dispatch`/`Log::Log4perl` for logging middleware.
+- **System packages (Debian/Ubuntu example):** `perl cpanminus` is enough for the toolkit; add `build-essential libssl-dev zlib1g-dev` when building XS modules (EV, FCGI, IO::Socket::SSL, DBD drivers), and `libpq-dev`/`libmysqlclient-dev` only if your app uses DBI drivers. macOS: Xcode CLT; Windows: Strawberry Perl (some XS/server modules are unsupported — Linux/macOS is the practical target).
+- **External services:** none required. Plack is an interface/toolkit; DB/cache services are used only if the app uses DBI/DBIC/Redis. TLS is usually terminated by nginx/Traefik in front of Starman.
+- **Machine (dev):** trivial — 1–2 cores / 1–2 GB RAM is plenty; disk ~100–300 MB for Perl + modules. Building XS modules is the only CPU-heavy step.
+- **Machine (prod):** the smallest Perl footprint here: Plack itself adds negligible overhead, and Starman workers run roughly **25–80 MB RSS each** depending on the app/framework they host (Catalyst/Dancer2/DBIC raise this). A light service fits in 1 vCPU / 256–512 MB; 1–2 vCPU / 1–2 GB covers typical APIs. Memory ≈ workers × per-worker app size, and each worker keeps its own DB connections.
+- **OS / architecture:** Linux, macOS, BSD, Windows (Strawberry Perl, with gaps in some servers/middleware); x86-64 and ARM; any PSGI-compatible container/PaaS. The bundled dev server (`HTTP::Server::PSGI`) is single-process and blocking, so production needs Starman/Twiggy/FastCGI.
+
 ## Related notes
 
 - `frameworks/perl/plack/syntax.md` — PSGI app, runner, middleware, mounting, streaming, testing.

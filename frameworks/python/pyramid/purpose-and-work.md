@@ -69,6 +69,16 @@ Pyramid apps are plain WSGI callables produced by `config.make_wsgi_app()` or a 
 
 Against **Django**, Pyramid provides no ORM, admin, auth UI, or conventions, but gives far more control over routing (traversal), view dispatch (predicates), and authorization (ACLs) and does not impose an app/project structure. Against **Flask**, both are bring-your-own-stack micro-ish frameworks; Flask is simpler, more popular, and extension-driven, while Pyramid offers explicit configuration, traversal, transaction integration, and more powerful view predicates out of the box. Against **FastAPI/Starlette**, Pyramid is sync WSGI with no async, validation, DI, or OpenAPI, but brings mature authorization policies and traversal; ASGI frameworks suit real-time and modern typed APIs better. Against **Tornado**, both are older-generation frameworks, but Pyramid is WSGI (so it runs under standard servers) while Tornado is asyncio-native with its own server.
 
+## Dependencies and machine requirements
+
+- **Runtime/SDK**: Pyramid 2.0.x metadata declares Python 3.6+ (`>=3.6`), but by 2026 the practical floor is Python 3.9+/3.10+ once current WebOb/plaster/translationstring releases are resolved; Pyramid 2.1 (current) requires Python 3.10+. Use `pip`/`venv` or `uv`; pure Python.
+- **Framework packages**: `webob` (request/response), `venusian` (scanning/decorators), `hupper` (auto-reload), `plaster` + `plaster_pastedeploy` (INI/PasteDeploy config behind `pserve`/`pshell`), `zope.interface` and `zope.deprecation`, `translationstring`. `setuptools` is typically needed at runtime for entry points.
+- **Typical stack additions (not required)**: a WSGI server (`gunicorn`, `waitress`), SQLAlchemy 2.x + Alembic, `pyramid_tm` + `zope.sqlalchemy` (transactions), `pyramid_jinja2` or Chameleon (templates), `webtest` + `pytest`, `pyramid_debugtoolbar`.
+- **External services**: none required by Pyramid itself; PostgreSQL/Redis are application choices (SQLite works for development).
+- **Dev machine**: 2 cores / 4 GB RAM; ~0.5–1 GB disk for the venv; no compiler is needed for the pure-Python core.
+- **Production sizing**: ~80–250 MB RSS per WSGI worker (sync, one request per worker at a time); 1 vCPU / 1 GB is a minimal footprint; 2 vCPU / 2–4 GB for moderate traffic with threads/gevent workers.
+- **OS/arch**: Linux, macOS, and Windows (WSGI; gunicorn is POSIX-only, waitress works everywhere); containers are standard. Dependencies are pure Python, and any C-accelerated drivers (e.g. psycopg binary) ship wheels for common platforms.
+
 ## Related notes
 
 - `frameworks/python/pyramid/syntax.md` — configurator, routes, views, errors, traversal, security, testing, cheat sheet.

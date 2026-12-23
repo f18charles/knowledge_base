@@ -92,6 +92,16 @@ It exists to give .NET a modern, cross-platform, open-source web stack — repla
 
 Against **ServiceStack**, ASP.NET Core is the open-source, Microsoft-maintained general platform: you compose auth, validation, ORM, and serialization yourself, and Minimal APIs/controllers are familiar to the widest .NET hiring pool. ServiceStack is a message-first, licensed all-in-one that wins on built-in typed services, AutoQuery, and OrmLite but ties you to its conventions and license. Against PHP's Laravel/Symfony, ASP.NET Core is closer to Symfony in explicitness and DI-first design, but it ships in one coherent framework with no Composer/PSR assembly step. Against Blazor, ASP.NET Core is the host and backbone; Blazor is the optional interactive UI layer on top.
 
+## Dependencies and machine requirements
+
+- **Runtime/toolchain** — .NET SDK 8.0, 9.0, or 10.0 (LTS: 8 and 10; 9 is STS) with the `dotnet` CLI and MSBuild; target `net8.0`/`net9.0`/`net10.0`. Visual Studio 2022/2026, JetBrains Rider, or VS Code (C# Dev Kit) are optional editors; `dotnet watch` ships with the SDK.
+- **Framework packages** — `Microsoft.AspNetCore.App` shared framework (Kestrel, DI, config, logging, routing, auth) comes with the SDK/runtime. Add NuGet packages only for extras: `Microsoft.AspNetCore.OpenApi` for the .NET 9/10 `AddOpenApi`, an EF Core provider (`Npgsql.EntityFrameworkCore.PostgreSQL`, `Microsoft.EntityFrameworkCore.SqlServer`/`.Sqlite`), `Microsoft.Extensions.Http.Resilience`, and test packages (`Microsoft.AspNetCore.Mvc.Testing`, xUnit/NUnit, Testcontainers).
+- **External services** — none for a hello-world API. Typical production: SQL Server 2019+/Azure SQL, PostgreSQL 13+, or SQLite; Redis/Azure Cache optional for distributed cache, data-protection keys, or SignalR backplanes; RabbitMQ/Kafka/Azure Service Bus only if you add MassTransit/NServiceBus; a reverse proxy/ingress for TLS.
+- **Dev machine (guidance, workload-dependent)** — 8 GB RAM minimum, 16 GB recommended with an IDE and local databases/containers; 4+ GB free disk for the SDK (~1–2 GB), NuGet cache, and repo; medium solution builds use 2–4 GB+ RAM.
+- **Production sizing (guidance)** — a small Kestrel service typically runs in 256–512 MB RAM (process RSS roughly 50–150 MB before load), 0.5–1 vCPU; runtime container images are ~110–220 MB and published apps 20–100 MB. Scale horizontally and leave GC headroom.
+- **OS/architecture** — Windows 10/11, macOS 12+ (x64/ARM64), Linux (glibc; Alpine/musl works with caveats); x64/ARM64. Host on Kestrel directly (systemd/container), IIS via the ASP.NET Core Module, or Nginx/Apache/Caddy as a reverse proxy; Docker, Azure App Service, and Container Apps are common.
+- **Linux/build prerequisites** — install ICU (`libicu`) unless using `InvariantGlobalization`; OpenSSL/zlib for HTTPS and NativeAOT. NativeAOT needs a C/C++ toolchain (clang, zlib headers) and is viable only for trimming-safe apps: EF Core, validation libraries, and reflection-heavy DI need compiled models/source generation or must stay JIT.
+
 ## Related notes
 
 - `frameworks/csharp/aspnet-core/syntax.md` — endpoints, middleware, DI, validation, and testing idioms.

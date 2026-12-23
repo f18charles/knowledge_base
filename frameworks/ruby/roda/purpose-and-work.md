@@ -67,6 +67,15 @@ Roda is just a Rack app: `run App` in `config.ru`, served by Puma (threads or wo
 
 Roda occupies the same minimal space as Sinatra but with a different philosophy: the routing tree is faster and more composable than a flat regex list, and features are plugins rather than contrib extensions. It is far smaller than Rails or Hanami 2 (no ORM, views, or asset pipeline by default) and more general-purpose than Grape (no params DSL or versioning). Its natural pairings are Sequel and Rodauth rather than ActiveRecord and Devise.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** the Roda gemspec allows Ruby `>= 2.0`, but modern Roda 3.x is used with Ruby 3.1+ (recommend 3.2+); Bundler, RubyGems, Git, and a Rack server (Puma recommended) to run `config.ru`.
+- **Framework dependencies:** `roda` depends only on `rack`. Features are opt-in plugins/gems: `tilt` + `erubi` for `plugin :render`, `puma` to serve, `rack-test` + `minitest`/`rspec` for tests, `sequel` + `pg`/`sqlite3`/`mysql2` for persistence, `rodauth` for authentication (with `sequel` and a database), `rack-attack`/`rack-cors` for HTTP controls.
+- **External services:** none required for core routing/JSON apps. A database (PostgreSQL typical, SQLite fine) is needed once Sequel or Sequel-backed Rodauth is added; Redis only if you choose it for sessions/cache/jobs.
+- **Native build prerequisites:** C compiler + libpq headers for `pg` (or SQLite/MySQL dev libs); most common gems ship precompiled binaries for major platforms.
+- **Machine requirements (practical, workload-dependent):** Roda's low overhead means a single process often uses ~50–150 MB RSS; 512 MB–1 GB is enough for a small API. An 8 GB / 4-core laptop is comfortable for development; production starts around 1–2 vCPU / 1–2 GB plus the database. Disk: tens to a few hundred MB.
+- **Operating system and architecture:** macOS/Linux and Linux containers (amd64/arm64); Windows works with RubyInstaller for pure-Ruby apps, WSL2/Docker recommended for native gems. A single node needs no special runtime ports beyond the HTTP port.
+
 ## Related notes
 
 - `frameworks/ruby/roda/syntax.md`

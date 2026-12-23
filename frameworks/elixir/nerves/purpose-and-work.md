@@ -68,6 +68,16 @@ Deployment is firmware-centric. `mix firmware` (with `MIX_TARGET` set) cross-com
 
 Nerves is not a web or data framework — it uses the same Elixir/OTP runtime that Phoenix, Ecto, and Broadway build on, but targets constrained hardware instead of servers. Against embedded stacks like Yocto or ESP-IDF, Nerves trades C/C++ and custom Linux images for Elixir/OTP, supervised concurrency, and one build toolchain; the cost is a larger footprint (BEAM on a 1GB+ board) and no hard real-time guarantees. Many Nerves devices also run Phoenix/LiveView for local UIs and Ecto/SQLite for state, so the Elixir frameworks complement rather than compete.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Elixir 1.13–1.17 for Nerves 1.11.1 (mix.exs allows `~> 1.13.0` through `~> 1.17.0`; the Erlang/OTP version comes from the `nerves_system_*` target, not your host), Mix, Hex, Git, and the `nerves_bootstrap` archive (`mix archive.install hex nerves_bootstrap`). Nerves downloads the per-target Buildroot/fwup toolchain automatically on first build.
+- **Framework dependencies:** `nerves` (+ `nerves_bootstrap`), a target system such as `nerves_system_rpi4`, `nerves_system_rpi5`, `nerves_system_bbb`, or `nerves_system_x86_64` (each pins Buildroot, kernel, OTP, and drivers), `nerves_runtime`, and usually `nerves_pack` (VintageNet, Wi-Fi, SSH, NTP, watchdog). Hardware projects add `circuits_gpio`, `circuits_i2c`, `circuits_spi`, `circuits_uart`; fleets add `nerves_hub_link`. `nerves_system_*` versions must align with Nerves and OTP.
+- **External services:** none required at runtime for a standalone device. NervesHub (hosted or self-hosted) is optional for OTA/fleet management; OTA also needs a firmware signing key and per-device provisioning.
+- **Native build prerequisites:** a Linux x86_64/arm64 build host with `make`, `git`, `curl`, and cross-compilers fetched by the system package (macOS via Docker is common; Windows needs WSL2 or a Linux VM). Building needs several GB of disk (8–16 GB+ recommended) and 4+ GB RAM. `fwup` is installed by Nerves for burning firmware.
+- **Target hardware:** Linux-class boards with 256 MB–2 GB+ RAM and 4 GB+ flash/SD (Raspberry Pi 4 with 1 GB+ recommended); a real board or an x86_64 target is needed to test hardware and networking. No hard real-time guarantees.
+- **Machine requirements (practical, workload-dependent):** a 16 GB / 8+ core dev machine is comfortable — Buildroot cross-compiles are the bottleneck. A device node typically uses ~100–300 MB RAM for a small Nerves app, leaving headroom on 512 MB–1 GB boards.
+- **Operating system and architecture:** device images are Linux ARM/ARM64/x86_64; build on Linux (macOS via Docker, Windows via WSL2). Open SSH and Erlang distribution ports (22, 4369, 9100–9109) only if you debug or cluster over the network.
+
 ## Related notes
 
 - `frameworks/elixir/nerves/syntax.md`

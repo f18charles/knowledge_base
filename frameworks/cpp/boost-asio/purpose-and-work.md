@@ -70,6 +70,18 @@ Asio code compiles into a single native binary (header-mostly with a small compi
 
 Asio sits one level below every web framework in this repo: Drogon and Crow hide it (Crow directly, Drogon via its own Trantor loop), POCO builds its blocking `HTTPServer` on sockets and threads instead of an async loop, and Qt has its own event loop with `QTcpServer`/`QNetworkAccessManager`. Asio's closest peer is Boost.Beast, which supplies HTTP/WebSocket on top of Asio; without Beast, Asio is less a framework than a foundation for writing servers, proxies, and clients with full control over memory, concurrency, and cancellation. Compared with Node's event loop, Asio offers the same non-blocking model with compile-time typing, explicit buffer lifetimes, and no GC pauses — at the cost of significantly more code.
 
+## Dependencies and machine requirements
+
+- **Toolchain:** C++14 minimum for Boost 1.8x (GCC 7+, Clang 5+, MSVC 2017+); **C++20 compiler required for `awaitable`/`co_spawn`/channels** (GCC 11+, Clang 14+, MSVC 2022 recommended). CMake 3.15+ or Boost.Build (`b2`). Asio-only projects need **no compiled Boost libraries** (Boost.System has been header-only since 1.69).
+- **Required libraries:** Boost 1.78+ headers (Asio + System; `boost/asio.hpp`) **or** standalone Asio 1.28+ (header-only, no Boost install; required for `any_io_executor`, `deferred`, `experimental::channel` in these notes).
+- **Optional libraries:** OpenSSL 1.1.1+ (only for `asio::ssl::stream` TLS); Boost.Beast (same Boost release) for HTTP/WebSocket; Boost.MySQL, libpqxx, sqlite3, etc. for data — all independent packages.
+- **System packages (Debian/Ubuntu example):** `build-essential cmake libboost-dev` (or `libasio-dev` for standalone); add `libssl-dev` for TLS and `libboost-all-dev` if using Beast plus other compiled Boost libraries. Windows: MSVC Build Tools + Boost headers/vcpkg; macOS: Xcode CLT + Homebrew Boost.
+- **External services:** none. Asio is I/O primitives only — database/cache services are needed only if your app uses them (and blocking DB clients belong behind a `thread_pool`).
+- **Machine (dev):** 2 cores / 4 GB RAM minimum; 8 GB recommended for heavy Boost/Beast template compiles — build time and RAM are the main cost. Disk ~1 GB for toolchain + Boost headers, several GB for build trees.
+- **Machine (prod):** extremely small: a few threads, per-connection buffers, and coroutine frames dominate memory. 1 vCPU / 256–512 MB can hold thousands of idle sockets; size RAM as expected concurrent connections × buffer size (e.g. 10k connections × 8–16 KB ≈ 80–160 MB) plus coroutine state. No GC or runtime.
+- **OS / architecture:** Windows (IOCP), Linux (epoll), macOS/BSD (kqueue), plus other POSIX targets; x86-64, ARM, RISC-V, and embedded Linux toolchains.
+- **Runtime deps on target:** libc/libstdc++ only, plus OpenSSL if TLS is compiled in; header-only means no Asio shared library to deploy.
+
 ## Related notes
 
 - `frameworks/cpp/boost-asio/syntax.md` — execution contexts, sockets, coroutines, strands, errors, testing.

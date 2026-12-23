@@ -67,6 +67,15 @@ A Broadway pipeline is part of the application's OTP release and supervision tre
 
 Broadway is the streaming/batch sibling of Oban: Oban runs individual jobs with scheduling, retries, and unique constraints on a database queue; Broadway pulls streams from message brokers and processes them with batching and back-pressure. Compared with raw GenStage or Flow, Broadway is a much smaller amount of code for the same topology and adds acknowledgements, batching, and producer integrations. It is built on the same BEAM runtime as Phoenix, Ecto, and Nerves, and typically uses Ecto for its sink and Telemetry for monitoring; it is not a web framework and has no HTTP or UI layer of its own.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Elixir 1.7+ per Broadway 1.3's mix.exs (in practice Elixir 1.14+ with a current OTP 25+ for modern producer packages), Mix, Hex, Git. Individual producer packages may impose higher Elixir/OTP floors.
+- **Framework dependencies:** `broadway` pulls `gen_stage` (~> 1.0), `nimble_options`, and `telemetry`. A producer module is required at runtime: `broadway_sqs` (with an AWS client such as `ex_aws`), `broadway_rabbitmq` (`amqp_client`), `broadway_kafka` (`brod`), `broadway_cloud_pub_sub` (`goth`), a community Redis producer, or `Broadway.DummyProducer`/a custom GenStage producer. Ecto + `postgrex`/`ecto_sqlite3` are typical for the sink but optional.
+- **External services:** a message broker or queue is required in production for real producers — RabbitMQ, Kafka, AWS SQS, Google Cloud Pub/Sub, or Redis Streams (pick one); none is needed for tests using `Broadway.DummyProducer`. A database is typical for batch writes. Oban (on the same Postgres database) covers scheduled or individual jobs if needed.
+- **Native build prerequisites:** none beyond broker client libraries; most Kafka/AMQP clients are pure Erlang/Elixir. No Node.js or frontend toolchain.
+- **Machine requirements (practical, workload-dependent):** a pipeline runs inside a BEAM node (~150–500 MB RSS at typical throughput); size `concurrency` to cores plus I/O wait and keep `batch_size` × message size bounded so memory stays predictable under back-pressure. An 8 GB / 4-core laptop is comfortable for development; production starts around 2 vCPU / 2 GB per node plus the broker (Kafka is the heavy one: several GB RAM/disk) and the database.
+- **Operating system and architecture:** Elixir runs on macOS/Linux/Windows; production is a `mix release` in Linux containers (amd64/arm64) next to the broker. Only broker and database client ports need to be open; Erlang distribution ports (4369, 9100–9109) only when clustering nodes.
+
 ## Related notes
 
 - `frameworks/elixir/broadway/syntax.md`

@@ -85,6 +85,17 @@ Against **Express**, Fastify gives up the huge middleware ecosystem and `app.use
 
 Fastify ships first-class TypeScript declarations inside the `fastify` package (no `@types/fastify`). Typed routes use the route generic `fastify.get<{ Params: { id: string }; Reply: User }>()` or a type provider so the JSON Schema itself is the source of TS types (`withTypeProvider<TypeBoxTypeProvider>()`, `fastify-type-provider-zod`). Plugins are typed with `FastifyPluginAsync<Options>`, and decorators are typed via declaration merging on `FastifyInstance`/`FastifyRequest`/`FastifyReply`. Teams choose TS here mainly for schema-to-type inference: validation, serialization, OpenAPI and editor autocomplete all agree because they come from one schema, and handlers can't drift from the response contract without a compile error.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** Node.js 20+ for Fastify 5; npm, pnpm, yarn, or bun. TypeScript 5.x is optional — Fastify ships its own type declarations, so no `@types/fastify` is needed.
+- **Required packages:** `fastify` only. Its core dependencies are installed with it: `find-my-way` (router), `light-my-request` (for `inject()`), `ajv` + `ajv-formats` (JSON Schema validation), `fast-json-stringify` (serialization), `pino` (logger). `fastify-plugin` is separate and only needed when a plugin must escape encapsulation.
+- **Typical additions:** `@fastify/autoload`, `@fastify/cors`, `@fastify/helmet`, `@fastify/cookie`, `@fastify/rate-limit`, `fastify-type-provider-zod` or `@fastify/type-provider-typebox` (+ `@sinclair/typebox`), `fastify-cli` for scaffolding/`fastify start`, a DB client/ORM, `tsx` for TypeScript dev.
+- **External services:** none required by the framework itself; a DB/Redis is whatever you register as a plugin or decorate onto the instance.
+- **Browsers:** not applicable — server-side HTTP only.
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64. No compiler for Fastify core; native add-ons only via optional dependencies (e.g. `bcrypt`/`better-sqlite3` may need Python 3 + C/C++ build tools when no prebuilt binary matches your Node version).
+- **Dev machine (practical):** 4–8 GB RAM and 1–2 CPU cores; `fastify.inject()` means tests need no browser or listening socket; ~0.5–1 GB disk for a typical dependency tree. Dev server RSS is commonly 80–150 MB, less with `logger: false`.
+- **Production:** 1 vCPU and 256–512 MB RAM per process covers many APIs (baseline RSS ~60–120 MB with pino enabled); throughput scales with schema-optimized serialization and worker processes/containers. Node 20+ only — no Deno/Workers/edge target.
+
 ## Related notes
 
 - `frameworks/javascript/fastify/syntax.md` — code-level syntax, hooks, schemas, testing and the cheat sheet.

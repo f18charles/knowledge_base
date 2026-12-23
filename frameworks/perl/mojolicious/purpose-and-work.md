@@ -71,6 +71,17 @@ Development uses `morbo app.pl` (single process, reloads on file changes, listen
 
 Against **Catalyst**, Mojolicious is newer, lighter to install (zero non-core dependencies), and realtime/async-first with its own event loop and WebSocket support, while Catalyst is a classic MVC framework leaning on DBIx::Class and Template Toolkit with a large plugin ecosystem for traditional request/response sites. Against **Dancer2**, both are lightweight and route-DSL-driven, but Dancer2 is PSGI/Plack-based and synchronous, whereas Mojolicious owns its full stack (server, client, event loop) and targets realtime and non-blocking use cases. Against **Plack**, Mojolicious is a complete framework (and can run as a PSGI app via `Mojo::Server::PSGI`), while Plack is only the PSGI interface, middleware toolkit, and server adapters.
 
+## Dependencies and machine requirements
+
+- **Perl:** Mojolicious 9 requires **Perl 5.16+** (current 9.55 META declares `perl 5.016`); a maintained Perl (5.26–5.40) is recommended. Runtime prereqs are tiny: `IO::Socket::IP` ≥ 0.37 and `Sub::Util` ≥ 1.41 (core in modern Perls; otherwise cpanm installs them).
+- **Install tooling:** `cpanm Mojolicious` (or `cpan`). The distribution is pure Perl; a C compiler + `make` are needed only for optional XS modules — `EV` (fast event-loop backend), `IO::Socket::SSL` + `Mozilla::CA` (HTTPS/WSS client/server), `DBD::Pg` (with `libpq` headers) for `Mojo::Pg`, `DBD::SQLite` for `Mojo::SQLite`.
+- **Optional ecosystem (separate CPAN distributions):** `Mojo::Pg`, `Mojo::SQLite`, `Mojo::Redis`/`Mojo::Redis2`, `Minion` (background jobs, needs a database), `Test::Mojo` (in core). None of them is needed to start a Lite app.
+- **System packages (Debian/Ubuntu example):** `perl cpanminus build-essential` for the core; add `libssl-dev libpq-dev libsqlite3-dev` only when building SSL/DB drivers. macOS: Xcode CLT; Windows: Strawberry Perl (bundles `gcc`/`gmake` for XS builds).
+- **External services:** none required. PostgreSQL/SQLite only if the app uses Mojo::Pg/Mojo::SQLite; Redis or Postgres for cross-worker WebSocket fan-out and Minion queues; TLS certificates only if `hypnotoad` terminates HTTPS (usually a reverse proxy does).
+- **Machine (dev):** any machine with Perl — 1–2 cores / 2 GB RAM is enough; 4 cores / 8 GB if you also build XS modules or run several services locally. Disk ~100–300 MB for Perl + modules (XS build dependencies add a few hundred MB).
+- **Machine (prod):** `hypnotoad` is preforking, so memory grows with worker count — budget roughly **50–150 MB RSS per idle worker** plus your app's working set, while non-blocking workers hold many connections cheaply. A small service fits in 1 vCPU / 512 MB–1 GB (2 workers); use 2 vCPU / 2–4 GB with 4–8 workers for typical load. Serve TLS/static assets from nginx/Traefik in front.
+- **OS / architecture:** Linux, macOS, BSD, Windows (Strawberry Perl); x86-64 and ARM; containers and PaaS (e.g. `web: hypnotoad app.pl`), no dependency on systemd or a specific init system.
+
 ## Related notes
 
 - `frameworks/perl/mojolicious/syntax.md` — Lite/full app, routes, helpers, validation, async, WebSockets, tests.

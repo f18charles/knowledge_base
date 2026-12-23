@@ -84,4 +84,18 @@ NestJS works in JavaScript (the CLI can scaffold `.js` projects, decorators run 
 
 - **Runtime / toolchain:** Node.js 20+ (NestJS 11); TypeScript 5.x with `experimentalDecorators` + `emitDecoratorMetadata` (the CLI's default tsconfig). npm, pnpm, yarn, or bun.
 - **Required packages:** `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` (default) or `@nestjs/platform-fastify`, plus `reflect-metadata` (DI metadata) and `rxjs` (interceptors, streams). Dev: `@nestjs/cli`, `@nestjs/testing`, `typescript`, `supertest`, Jest.
-- **Typical additions:** `@nestjs/config`, `@nestjs/
+- **Typical additions:** `@nestjs/config`, `@nestjs/swagger`, `class-validator` + `class-transformer`, an ORM (`@nestjs/typeorm`, Prisma, `@nestjs/mongoose`), `@nestjs/jwt` + Passport, `@nestjs/bullmq`.
+- **External services:** none required by the framework itself; a database is required by whichever ORM you choose, and Redis only for queues/caching.
+- **Browsers:** not applicable — server-side only.
+- **OS / architecture:** Windows, macOS, Linux, Docker; Node on x64 and ARM64. No native compiler unless an added dependency (`bcrypt`, `sharp`, …) lacks a prebuilt binary — then Python 3 + C/C++ build tools.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB comfortable; 2+ CPU cores; 1–2 GB disk for dependencies and `dist/`. `nest start --watch` + editor + DB/Redis containers fit comfortably in 8 GB.
+- **Production / build:** 1 vCPU and 512 MB–1 GB RAM per Node process (typical app RSS 100–300 MB plus DB pool); `nest build` peaks around 1–2 GB RAM. Memory is dominated by the ORM/HTTP clients/heap size, not Nest itself.
+
+## Related notes
+
+- `frameworks/typescript/nestjs/syntax.md` — decorators, controllers, DI, pipes, guards, tests.
+- `frameworks/typescript/nestjs/strengths-and-weaknesses.md` — verdict and trade-offs.
+- `languages/typescript/syntax.md` — decorators, generics, parameter properties.
+- `languages/typescript/strengths-and-weaknesses.md` — the language underneath.
+- `frameworks/javascript/express/` — the default HTTP adapter and the minimal alternative.
+- `frameworks/javascript/fastify/` — the faster adapter / schema-first sibling.

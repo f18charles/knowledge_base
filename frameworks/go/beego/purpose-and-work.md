@@ -70,6 +70,15 @@ A Beego app compiles to a single Go binary; `bee pack` produces a deployable tar
 
 Against **Gin**, **Echo**, and **chi**, Beego is the full-stack option: it includes an ORM, config files, controllers, sessions, filters, logs, i18n, and an admin service, while those frameworks are HTTP layers where you pick persistence/config/validation libraries. Beego also brings more framework-specific ceremony (embedded controllers, `Data["json"]` + `ServeJSON`, package-level globals, filter positions) and a smaller modern ecosystem. Against **Fiber**, Beego uses `net/http` (and is slower than fasthttp-based frameworks) but offers MVC/ORM rather than raw throughput. Against **Go 1.22 `ServeMux`/chi**, Beego is a different category: a framework with opinions and tooling, not a router. Within the Go world, Beego is closest in spirit to a Spring/Django-style MVC stack; in 2026 it is mainly chosen for MVC/enterprise-style Go apps and for maintaining existing Beego codebases.
 
+## Dependencies and machine requirements
+
+- **Runtime / build:** Go with modules. Beego v2.0 required Go 1.16+; recent v2.3.x releases target newer toolchains (check `go.mod`; Go 1.21+ recommended). Build with `go build`; the `bee` CLI (`github.com/beego/bee/v2`) is optional scaffolding/dev tooling, not a build requirement.
+- **Framework pieces:** `github.com/beego/beego/v2` (import `server/web`, `client/orm`, `core/...` as needed). ORM drivers are separate: `github.com/lib/pq` (PostgreSQL), `go-sql-driver/mysql`, or `mattn/go-sqlite3` (which needs cgo and a C compiler). `core/validation`, `core/logs`, cache/session modules ship with Beego; Prometheus/OpenTracing filters are built in.
+- **External services:** none required by the framework itself; without a registered database it serves HTTP only. A typical stack adds PostgreSQL or MySQL, optionally Redis/memcache for `client/cache` and a session backend.
+- **Machine (dev):** 1–2 GB RAM (2–4 GB comfortable with IDE and a database container); disk: shared Go module cache plus a ~15–30 MB binary, plus `conf/app.conf` and view/static files in the deployment folder.
+- **Machine (prod):** 20–80 MB RSS typical for a small app, 64–256 MB containers, 0.25–1 vCPU; ORM/reflection/dispatch overhead is higher than Gin/Echo/chi. Ship the binary alongside `conf/app.conf` (and `views/` if templating).
+- **OS / arch:** cross-compiles to Linux, macOS, Windows (x64/arm64) when pure Go. SQLite via `mattn/go-sqlite3` requires cgo, so those builds need a C toolchain and target OS-specific compilation. Annotation routers (`web.Include`) read Go source at runtime — keep source files or avoid them in slim containers.
+
 ## Related notes
 
 - `frameworks/go/beego/syntax.md` — routing, controllers, ORM, filters, testing, pitfalls.

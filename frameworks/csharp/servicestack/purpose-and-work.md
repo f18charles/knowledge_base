@@ -88,6 +88,17 @@ It exists for teams that want a compact, message-oriented API stack with generat
 
 Against **ASP.NET Core**, ServiceStack is message-first and all-in-one: AutoQuery/AutoGen, OrmLite, validation, auth providers, ServerEvents, MQ, and typed client codegen come from one vendor. ASP.NET Core is open-source/MIT, endpoint/controller-first, and has a larger hiring pool and ecosystem, but leaves CRUD generation, typed clients, and messaging to separate libraries. Against **EF Core**, OrmLite is a lighter, explicit-SQL micro-ORM without change tracking or migrations-by-model-diff. Against PHP's **Laravel/Symfony**, ServiceStack plays a similar "batteries included" role for .NET APIs, but its distinguishing feature is the message contract driving typed clients and MQ rather than an ORM/admin panel.
 
+## Dependencies and machine requirements
+
+- **Runtime/toolchain** — .NET SDK 8.0+ (current v8.x releases support .NET 8/9/10; target `net8.0` or later) with the `dotnet` CLI/MSBuild. Visual Studio, Rider, or VS Code are optional; the `x` CLI and npm template scripts are optional conveniences for templates and client codegen.
+- **Framework packages** — `ServiceStack` (core services, plugins, metadata, serialization) plus what you use: `ServiceStack.OrmLite.Sqlite`/`.PostgreSql`/`.SqlServer`/`.MySql` for persistence, `ServiceStack.Client` for `JsonApiClient`/typed clients, `ServiceStack.Redis` for caching/MQ/ServerEvents scale-out, and the OpenAPI plugin package for docs. AutoQuery/AutoGen, Validation, and Auth ship as ServiceStack packages/plugins.
+- **Licensing prerequisite** — commercial use beyond the free usage quotas (and outside individual/OSS licenses) requires a valid license key configured via `servicestack` in `appsettings.json` or the `SERVICESTACK_LICENSE` environment variable; verification is in-process and the libraries do not call home.
+- **External services** — none for a basic service (SQLite file or in-memory). AutoQuery/AutoGen CRUD needs a relational database (SQLite/PostgreSQL/SQL Server/MySQL); Redis and RabbitMQ are required only for distributed caching, MQ, or multi-node ServerEvents; standard ASP.NET Core infrastructure (reverse proxy, TLS) sits in front.
+- **Dev machine (guidance, workload-dependent)** — 8 GB RAM minimum, 16 GB recommended with an IDE and local DB/Redis containers; 4+ GB free disk for SDK, NuGet cache, and DB images; `dotnet build` uses 2–4 GB RAM on medium solutions.
+- **Production sizing (guidance)** — a small service typically fits in 256–512 MB RAM (50–150 MB RSS) and 0.5–1 vCPU; add 512 MB–1 GB per database/Redis/MQ container for a self-hosted stack. Disk is small (20–100 MB published app; runtime container images ~110–220 MB before app layers).
+- **OS/architecture** — Windows, macOS, Linux x64/ARM64; host on Kestrel (systemd/container), IIS, or Nginx/Caddy as a reverse proxy; Docker is common. Linux needs ICU (`libicu`) unless invariant globalization is enabled.
+- **Caveats** — ServiceStack relies heavily on reflection and dynamic code generation, so NativeAOT/trimming is not a practical deployment mode (run JIT); verify the license key in staging before launch, because production traffic beyond the free quotas without a valid key violates the license terms.
+
 ## Related notes
 
 - `frameworks/csharp/servicestack/syntax.md` — DTOs, services, AutoQuery, OrmLite, validation, and testing syntax.

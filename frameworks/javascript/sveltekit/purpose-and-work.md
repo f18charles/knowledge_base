@@ -89,6 +89,17 @@ Against **Next.js** (React), SvelteKit is smaller and less Vercel-shaped: no ser
 
 TypeScript is first-class: rename route files to `.ts` and add `lang="ts"` to Svelte `<script>` blocks (Vite preprocesses it). SvelteKit generates `./$types` for every route, so `import type { PageServerLoad, PageLoad, Actions, RequestHandler, PageProps, PageData, PageLoadEvent } from './$types'` types `load` events, `params`, the returned `data` prop, `form`, and event handlers; `PageProps`/`LayoutProps` (SvelteKit 2.16+) type `$props()` in one annotation, and Svelte 5's editor tooling can infer those types without annotations. `svelte-check` runs diagnostics for script, template, CSS and `$types` consistency in CI, and `sv create` offers TS as a default option. Teams choose TS for typed `load` data and params, typed action `fail()` shapes flowing into `form`, and typed server helpers. Caveats: `$types` must exist (`svelte-kit sync` / dev server) before checking, template type-checking is less complete than pure TS (especially generics and snippets), and `svelte-check` is not `tsc` — run both. SvelteKit 3 requires TypeScript 6+.
 
+## Dependencies and machine requirements
+
+- **Runtime / toolchain:** Node.js 22.17+ for SvelteKit 3 (Svelte 5.57+, Vite 8+); SvelteKit 2 supports Node 18+ with Svelte 4/5 and Vite 5–7. No Node at runtime with `adapter-static`; a Node server is required for `adapter-node` or SSR on Vercel/Netlify/Cloudflare. npm, pnpm, yarn, or bun (`sv` CLI). TypeScript: `typescript` + `svelte-check` + generated `$types` (SvelteKit 3 requires TypeScript 6+).
+- **Required packages:** `svelte`, `@sveltejs/kit`, `vite`, `@sveltejs/vite-plugin-svelte`, and an adapter — `@sveltejs/adapter-auto` by default, or `adapter-node` / `adapter-static` / `adapter-vercel` / `adapter-netlify` / `adapter-cloudflare`.
+- **Typical additions:** `vitest` (unit), `@playwright/test` (e2e), `eslint` + `prettier` + `prettier-plugin-svelte`, `zod`/`valibot` for validation, `lucide-svelte`/`bits-ui` for UI, Tailwind, Drizzle/Prisma for data.
+- **External services:** none required by the framework itself; a database is needed only if your `load` functions/actions query one. `adapter-node` deployments need a reverse proxy and external storage if you use sessions larger than the in-memory/stateless defaults.
+- **Browsers:** evergreen Chrome, Edge, Firefox, Safari and mobile browsers — Svelte 5 targets modern JS (ES2015+; no IE11). The no-JS baseline (SSR + form actions + progressive enhancement) works in any HTML browser; client-side routing/hydration needs an evergreen engine.
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64. Vite/esbuild/Rollup binaries are prebuilt; Python 3 + C/C++ build tools only if an optional native dependency lacks a prebuilt binary.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended; `vite dev` typically 300–700 MB RSS on 2 CPU cores; ~1–2 GB disk for `node_modules` and `.svelte-kit/`. Builds of medium apps sit at 1–2 GB RAM, 2–4 GB on large sites.
+- **Production:** Node adapter processes typically 100–250 MB RSS on 1 vCPU; serverless/edge adapters inherit the platform's memory, CPU-time, and cold-start limits; static output is just CDN files.
+
 ## Related notes
 
 - `frameworks/javascript/sveltekit/syntax.md` — routes, runes, `load`, actions, hooks, errors, streaming, testing and the API cheat sheet.

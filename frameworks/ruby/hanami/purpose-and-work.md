@@ -70,6 +70,15 @@ A Hanami app boots `config/app.rb` into `Hanami.app`, a dry-system container; wi
 
 Hanami is the "Rails-class but explicit" option: it is much closer to Rails in scope than Sinatra or Roda (views, assets, persistence, migrations) but trades generators and conventions for dry-rb/ROM architecture, slices, and DI. Compared with Rails it has more small files and fewer batteries (no built-in auth, admin, jobs, or realtime), and a smaller ecosystem. Compared with Sinatra/Roda it is a full-stack framework rather than a routing layer.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Ruby 3.1+ (Hanami 2.2 gemspec requires `>= 3.1`; recommend Ruby 3.2+), Bundler, RubyGems, Git, and Node.js + npm for the default esbuild asset pipeline.
+- **Framework dependencies:** the `hanami` gem is a light core (`dry-configurable`, `dry-core`, `dry-inflector`, `dry-monitor`, `dry-system`, `dry-logger`, `zeitwerk`, `hanami-cli`, `hanami-utils`, `bundler`). A generated full-stack app adds `hanami-router`, `hanami-controller`, `hanami-view`, `hanami-assets`, `hanami-reloader`, `rack`, `puma`, `rom`, `rom-sql`, `sequel`, `dry-validation`, `dry-operation`, and a database driver (`pg` or `sqlite3`); tests use `rspec` + `rack-test`.
+- **External services:** a database is required for persistence — PostgreSQL is typical, SQLite is fine for small apps and tests. No Redis, job queue, or broker is assumed; add Sidekiq/Solid Queue or a broker as separate gems.
+- **Native build prerequisites:** C compiler + libpq headers for `pg` (or SQLite dev libs), and Node.js for esbuild; no Node is needed if you skip assets (API-only slices).
+- **Machine requirements (practical, workload-dependent):** Puma workers cost ~150–300 MB RSS each. An 8 GB / 4-core laptop is comfortable for development; a small production app starts around 2 vCPU / 2 GB plus the database. Disk: ~1 GB for gems and assets, more for `node_modules` and logs.
+- **Operating system and architecture:** macOS/Linux for development and Linux containers for deploys (amd64/arm64); on Windows use WSL2 (native gems, npm assets, signals). The DI container boots in-process, so no extra runtime daemon is needed.
+
 ## Related notes
 
 - `frameworks/ruby/hanami/syntax.md`

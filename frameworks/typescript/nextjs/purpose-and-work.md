@@ -81,4 +81,19 @@ JavaScript works in Next.js: `.jsx`/`.js` files for pages, layouts, route handle
 ## Dependencies and machine requirements
 
 - **Runtime / toolchain:** Node.js 18.18+ for Next.js 15 (Next.js 16 raises the floor to Node 20.9+); Linux, macOS, or Windows for the toolchain. npm, pnpm, yarn, or bun (works, but not the default documented path). TypeScript 5.x when using TS; JavaScript projects skip it.
-- **Required packages:** `next`, `react`, `react-dom` (React 19 for Next 15); in TS projects `typescript`, `@types/react`, `@types/react-dom`, `@types/node`. Next bundles its compiler (Turbopack/SWC shipped as platform-specific prebuilt binaries). There is no req
+- **Required packages:** `next`, `react`, `react-dom` (React 19 for Next 15); in TS projects `typescript`, `@types/react`, `@types/react-dom`, `@types/node`. Next bundles its compiler (Turbopack/SWC shipped as platform-specific prebuilt binaries). There is no required web-server package: `next start` is the server.
+- **Typical additions:** `zod`, an ORM/client (Prisma, Drizzle), auth (Auth.js, Clerk, Better Auth), `tailwindcss`, `sharp` (optional — only for image optimization under self-hosting; Vercel provides it).
+- **External services:** none required by the framework itself; a database/API is implied by your pages or route handlers, and a shared cache (Redis) only if you self-host ISR across multiple instances.
+- **Browsers:** evergreen Chrome/Edge/Firefox/Safari; the client bundle targets modern browsers (ES2017+ via SWC/polyfills); no IE11.
+- **OS / architecture:** Windows, macOS, Linux, Docker; x64 and ARM64 (Apple Silicon, AWS Graviton). SWC/Turbopack binaries are prebuilt — no Rust toolchain needed for normal installs.
+- **Dev machine (practical):** 8 GB RAM minimum, 16 GB recommended for medium apps — `next dev` with Turbopack commonly uses 1–2 GB RSS, and `.next/` adds 0.5–2 GB of disk; 2+ CPU cores.
+- **Build / production:** `next build` is the memory peak — budget 2 GB for small sites and 4–8 GB for large App Router apps on CI. Production: ~150–400 MB per Node server (plus rendering headroom), or serverless/edge functions with ~100–500 ms cold starts; static assets on a CDN.
+
+## Related notes
+
+- `frameworks/typescript/nextjs/syntax.md` — App Router, Server Components, Actions, caching, tests.
+- `frameworks/typescript/nextjs/strengths-and-weaknesses.md` — verdict and trade-offs.
+- `frameworks/javascript/sveltekit/` — the closest Svelte-native analogue (load functions + adapters).
+- `frameworks/javascript/vue/` — Nuxt is Vue's version of this model.
+- `frameworks/javascript/react/` — the view library Next builds on; RSC and hooks semantics come from there.
+- `languages/typescript/syntax.md` — types at boundaries, `Promise`-based APIs.

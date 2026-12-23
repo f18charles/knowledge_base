@@ -68,6 +68,16 @@ Rocket compiles to a single static binary that embeds its own HTTP server; deplo
 
 Against **Axum**, Rocket trades tower/hyper ecosystem composability for a more typed, macro-driven surface: Rocket validates route/guard/responder wiring at compile time and ships config, catchers, fairings, templates, WebSockets, and DB pool helpers, while Axum is smaller, handler-centric, and composes with any tower layer. Against **Actix Web**, Rocket has a friendlier typed API and far fewer per-worker traps, but Actix has more production history, more companion crates, and typically higher benchmark throughput. Against **Warp**, both lean on types, but Rocket's attribute routes and guards are easier to read than Warp's filter combinators, and Rocket ships a fuller framework. Against **Poem**, Rocket is more opinionated (fairings, catchers, Figment, rank) while Poem is a compact `Endpoint` trait with first-party OpenAPI via `poem-openapi`. Against Python frameworks, all Rust options trade iteration speed for runtime performance; Rocket sits at the more ergonomic, batteries-leaning end of the Rust spectrum.
 
+## Dependencies and machine requirements
+
+- **Toolchain**: Rust stable via `rustup` + Cargo; nightly is no longer required since 0.5. Rocket 0.5.4 (current stable) declares MSRV Rust 1.89 and edition 2021, up from 1.56 in 0.5.0 and 1.64 in 0.5.1 — patch releases raised the floor. 0.6 is at release-candidate stage (0.6.0-rc.1 declares Rust 1.95), so expect another MSRV bump when moving.
+- **Crate dependencies**: `rocket` pulls in its own crates (`rocket_http`, `rocket_codegen`, `rocket_ws` behind features) plus `tokio`, `hyper`, `serde`/`serde_json` (with the `json` feature), `figment`, `log`, `cookie`, `state`, `time`, `uncased`, and `pin-project-lite`. Official add-ons are separate crates: `rocket_db_pools`, `rocket_dyn_templates`, `rocket_ws`, `rocket_csrf`, `rocket_oauth2`.
+- **Native build prerequisites**: a C linker (`gcc`/`build-essential`/`clang` on Linux, Xcode CLT on macOS, MSVC Build Tools on Windows); `pkg-config` + OpenSSL headers if you pull in `native-tls`/OpenSSL crates (`rustls` avoids OpenSSL but still compiles C/assembly via `ring`/`aws-lc-rs`).
+- **External services**: none required by Rocket itself (`Rocket.toml`/Figment config is local). Typical additions: PostgreSQL (via `sqlx`/`rocket_db_pools`, or Diesel + `rocket_sync_db_pools`), Redis, an OTLP collector.
+- **Dev machine**: 2+ cores and 8 GB RAM recommended (proc-macro-heavy route codegen and `sqlx` macros are compile-costly); `target/` can reach several GB — budget 5–10 GB disk.
+- **Production runtime**: one static binary, typically 5–25 MB stripped (20–45 MB with sqlx/rustls); about 5–40 MB RSS for a minimal service and 30–100 MB with pools/TLS/templates. 1 vCPU / 64–256 MB for a small service; 2 vCPU / 512 MB+ for throughput; Rocket's `workers` setting defaults to available cores.
+- **OS/arch**: Tier-1 Linux (x86_64, aarch64), macOS (x86_64, arm64), Windows (x86_64, MSVC). `musl` static builds work for containers (musl target + linker); glibc builds need a compatible host glibc; bundle TLS roots for `scratch`/`distroless` images.
+
 ## Related notes
 
 - `frameworks/rust/rocket/syntax.md` — routes, guards, responders, catchers, fairings, config, testing, cheat sheet.

@@ -75,6 +75,15 @@ Phoenix apps build with `mix release` into an OTP release containing the BEAM VM
 
 Phoenix is the Elixir equivalent of Rails: full-stack, generator-driven, convention-oriented, with contexts instead of models and LiveView instead of Hotwire. Ecto is its persistence layer (and can be used standalone), while Nerves and Broadway are not web frameworks at all — they extend the same OTP/Elixir runtime to embedded devices and data pipelines. Within web, the closest competitor is Rails (Ruby); Phoenix's differentiators are the BEAM's concurrency model, LiveView, and Channels rather than the MVC skeleton, which looks familiar.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** the `phoenix` 1.8 library requires Elixir 1.15+, but the current `phx_new` 1.8.14 installer and install guide require Elixir 1.17+ and Erlang/OTP 25+. Also Mix, Hex and rebar3 (`mix local.hex`, `mix local.rebar`), Git, and `inotify-tools` on Linux for file watching.
+- **Framework dependencies:** `phoenix` pulls `plug`, `plug_crypto`, `telemetry`, `phoenix_pubsub`, `phoenix_template`, and `websock_adapter`. Generated apps add a server (`bandit` by default, `plug_cowboy` optional), `phoenix_live_view` 1.1 with `phoenix_html`, `phoenix_ecto` + `ecto_sql` + an adapter (`postgrex` or `ecto_sqlite3`), `jason`, `swoosh` for mail, `oban` for jobs, and `tailwind`/`esbuild` via npm for assets.
+- **External services:** PostgreSQL is the generated and recommended database; SQLite is supported, MySQL via `myxql`. No Redis is required for Phoenix itself (PubSub is in-BEAM on one node; multi-node uses Erlang clustering, or a Redis adapter only if chosen). Oban reuses the Postgres database; no broker unless you add Broadway.
+- **Native build prerequisites:** none for Elixir itself; Node.js/npm for esbuild and Tailwind v4 assets (skip with `--no-assets` or API-only apps); a C compiler only for NIFs or some hex packages.
+- **Machine requirements (practical, workload-dependent):** one BEAM node typically uses ~150–500 MB RSS for a small app; LiveView/Channel state scales with concurrent connections (per-process heaps), so size RAM for expected users. An 8 GB / 4-core laptop is comfortable for development; a small production node starts around 1–2 vCPU / 1 GB plus PostgreSQL. Disk: a few hundred MB for the release and deps.
+- **Operating system and architecture:** macOS/Linux/Windows for development (Elixir runs on Windows; WSL2 is smoother); production is a `mix release` on Linux containers (amd64/arm64). Clustering needs TCP 4369 (`epmd`) plus the Erlang distribution port range (e.g. 9100–9109) open between nodes.
+
 ## Related notes
 
 - `frameworks/elixir/phoenix/syntax.md`

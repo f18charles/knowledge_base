@@ -66,6 +66,15 @@ A single Puma process (or a few workers) serving `config.ru` via `rackup`, conta
 
 Sinatra sits at the minimal end of the Ruby framework spectrum, below Roda (similar minimalism with a routing-tree/plugin architecture and better raw routing performance) and far below Hanami 2 (modular, dry-rb based) and Rails (full-stack). Grape is API-only and DSL-centric with built-in versioning and parameter coercion; Sinatra is general-purpose and gives you less, on purpose.
 
+## Dependencies and machine requirements
+
+- **Runtime and toolchain:** Ruby 2.7.8+ for Sinatra 4.1 (gemspec `>= 2.7.8`; recommend Ruby 3.2+), Bundler, RubyGems, Git, and a Rack server (Puma is the usual choice) to run `config.ru`.
+- **Framework dependencies:** the `sinatra` gem pulls only `rack` 3.x, `mustermann`, `rack-protection`, `rack-session`, `tilt`, and `logger`. Everything else is an explicit choice: `sinatra-contrib` (json, reloader, namespace, streaming), `rack-test` for tests, Sequel or ActiveRecord + `pg`/`sqlite3`/`mysql2` for persistence, `dry-schema`/`dry-validation` for validation, `puma` for serving.
+- **External services:** none required. No database, Redis, or broker unless your app adds them (a PostgreSQL/MySQL database is typical; Sidekiq adds Redis).
+- **Native build prerequisites:** a C compiler and libpq headers for `pg` (or SQLite/MySQL dev libs), needed only if you add native-backed persistence gems.
+- **Machine requirements (practical, workload-dependent):** one Puma process with a handful of threads typically uses ~50–150 MB RSS, so a 512 MB–1 GB container or small VM is often enough; a 4-core / 8 GB laptop is comfortable for development. Disk: tens of MB for gems, plus whatever the database uses.
+- **Operating system and architecture:** macOS, Linux, and Windows (RubyInstaller works well for pure-Ruby Sinatra apps). Native gems like `pg` are smoother under WSL2/Docker on Windows. Deploys are standard Linux containers or Rack hosts on amd64/arm64.
+
 ## Related notes
 
 - `frameworks/ruby/sinatra/syntax.md`
