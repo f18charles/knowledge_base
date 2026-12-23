@@ -5,6 +5,13 @@ Data is stored **by column** (or by column family) rather than by row. Two relat
 - **Wide-column (column-family) stores** — sparse, distributed maps of `row key → column family → columns`; built for massive write throughput and scale-out. Examples: Cassandra, HBase, Bigtable, ScyllaDB.
 - **Columnar analytics warehouses/engines** — store each column contiguously for compression and vectorized scans; built for aggregation over billions of rows. Examples: ClickHouse, Redshift, BigQuery, Snowflake, DuckDB, Druid.
 
+## Types of records
+
+- **Wide-column stores** — high-volume append/write **operational/event records** (timelines, messages, notifications, sensor readings, large sparse entity data) at scale. They are the scale-out operational history layer, not the hot transactional source of truth.
+- **Columnar analytics engines/warehouses** — **historical/statistical/analytical records**: events, logs, telemetry history, clickstream, and aggregates. Warm/cold historical data, append-heavy, never the hot OLTP rows. The mental model is: **ClickHouse-style columnar engines store what happened (history/statistics); PostgreSQL/relational stores the hot/warm current transactional records.** They are paired, not substituted.
+- **Hot/warm/cold roles:** relational OLTP = hot/warm current records; wide-column = warm operational history at write scale; columnar analytics = warm/cold historical/statistical records.
+- **Detailed per-database notes** live in `<db>.md` files (wide-column: `cassandra.md`, `scylladb.md`, `hbase.md`, `bigtable.md`, `keyspaces.md`, `cosmos-db.md`; columnar: `clickhouse.md`, `druid.md`, `redshift.md`, `bigquery.md`, `snowflake.md`, `duckdb.md`) linked from `databases.md`.
+
 ## Typical scenarios
 
 - IoT telemetry and device data

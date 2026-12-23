@@ -2,6 +2,15 @@
 
 Data is stored as **nodes (entities)** and **edges (relationships)**, with relationships as first-class citizens that carry their own properties and direction. Traversal (following edges) is the core operation rather than joins.
 
+## Types of records
+
+- **Node records** — entities with a label/type and key-value properties (a person, account, product, service, document).
+- **Edge records** — typed, directed relationships with their own properties (since, weight, role, amount); stored explicitly and traversed directly.
+- **RDF triples (RDF stores)** — subject–predicate–object statements, optionally grouped in named graphs (Neptune, for example).
+- **Hot/warm role:** mostly **hot/warm operational relationship data** traversed in real time — fraud checks, recommendations, identity/access, network topology. Graph stores are also used for **historical lineage and knowledge graphs** (warm, occasionally colder) where the connections matter more than raw volume. Cold archival and bulk tabular analytics usually stay in a relational, document, or lakehouse store alongside the graph.
+
+Detailed per-database notes live in `<db>.md` files listed in `databases.md`.
+
 ## Typical scenarios
 
 - Social networks and friend-of-friend queries

@@ -2,6 +2,14 @@
 
 Data is stored as an **immutable, append-only, cryptographically verifiable transaction log**. Records cannot be altered or deleted; each entry is chained to the previous one by a hash, so history is fully traceable and tamper-evident.
 
+## Types of records
+
+- **Records stored** — immutable audit/financial transaction records: hash-chained journal entries, blocks, and state revisions where cryptographically chained (non-repudiation); ledger-adjacent systems store append-only double-entry transfers (TigerBeetle) or datoms/transaction history (Datomic) without hash chains. Records are never updated or deleted in place — the log is the historical evidence.
+- **Hot** — current state/projection (or latest balances/records) and recent transactions for day-to-day queries, validation, and dashboards.
+- **Warm** — full transaction/journal history retained for audit, replay, and cryptographic proofs; ledger data is usually kept in full rather than downsampled (TigerBeetle/Datomic are also append-only; QLDB is deprecated — closed to new customers 2024, end of support 31 July 2025, data deleted).
+- **Cold** — archived/backed-up copies of the immutable log for long-term retention and regulatory evidence (object storage, backups, replicated peers, or offline archives).
+- Detailed per-database notes (record shape, engine, API, strengths/weaknesses, when to choose) live in the `<db>.md` files listed in [`databases.md`](databases.md).
+
 ## Typical scenarios
 
 - Financial ledgers and double-entry accounting

@@ -2,6 +2,14 @@
 
 Data is stored **in time order**, append-only or near-append-only, with **timestamps as the primary dimension**. Queries are almost always by time interval and aggregation over windows.
 
+## Types of records
+
+- **Records stored** — timestamped observations: metrics, sensor/device telemetry, events, and counters, shaped as timestamp + tags/labels + numeric or string values, plus series metadata. Writes are append-only in practice.
+- **Hot** — recent raw data (minutes to days) for fast ingest, latest-value reads, dashboards, and alerting.
+- **Warm** — older raw data and/or first-level rollups kept for recent-history queries, typically compressed or on cheaper storage.
+- **Cold** — long-term downsampled/retained historical statistics (hourly/daily aggregates) or archived raw partitions, usually with TTL/retention policies; raw data is dropped past its retention window.
+- Detailed per-database notes (record shape, engine, API, strengths/weaknesses, when to choose) live in the `<db>.md` files listed in [`databases.md`](databases.md).
+
 ## Typical scenarios
 
 - IoT sensor and device telemetry

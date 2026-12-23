@@ -10,6 +10,18 @@ Data exists as **key → value pairs**, where keys are unique identifiers and va
 - Real-time recommendations and user state
 - Service discovery/coordination (e.g. etcd)
 
+## Types of records
+
+Key-value stores hold **hot, small, keyed records** — they are the fastest layer, not the system of record:
+
+- **Hot state** — sessions, carts, tokens, counters, device state, feature flags, rate-limit keys, control-plane config (etcd). Tiny values with TTLs, accessed by key on nearly every request.
+- **Cache/derived data** — copies of data owned by a slower store (PostgreSQL/MySQL); disposable and rebuildable, typically warm at most.
+- **Embedded local state** — RocksDB/LevelDB/LMDB hold a process's hot/warm local sorted KV state; Aerospike holds hot keyed operational records on RAM index + SSD; DynamoDB holds hot operational records at AWS scale.
+- **Cold or analytical history is not their job** — long-retention records belong in a columnar store/warehouse or object storage, with the authoritative transactional rows in a relational database.
+- **Durability caveat** — most KV stores (Redis/Valkey, caches) trade durability for latency; losing the store must not lose the business truth.
+
+Detailed per-database notes live in the `key-value/<db>.md` files listed in [`databases.md`](./databases.md).
+
 ## Strengths
 
 - **Extremely low latency** — single-digit millisecond or even microsecond reads/writes.

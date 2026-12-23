@@ -2,6 +2,16 @@
 
 Primary data resides in **RAM**, with optional persistence (snapshots/AOF) to disk. Access latency is microsecond-level and throughput is measured in hundreds of thousands to millions of operations per second.
 
+## Types of records
+
+- **Cache entries** — key → value/blob or serialized object with a TTL, evictable under LRU/LFU policies.
+- **Sessions and ephemeral app state** — user sessions, auth tokens, carts, feature flags, rate-limit counters.
+- **Rich data-structure records** — hashes, sets, sorted sets (leaderboards), streams, queues, pub/sub messages, locks/atomic counters (Redis, Valkey, Dragonfly, Hazelcast, Ignite).
+- **Data-grid entries and SQL rows** — distributed maps/caches and, in grids like Ignite or in-memory RDBMSs like HANA/TimesTen, relational tables held for fast transactional access.
+- **Hot/warm/cold role:** in-memory stores are the **hot tier** — volatile, recomputable or reloadable records kept for microsecond access. RAM is the primary store; disk persistence (RDB/AOF snapshots, WAL, checkpoints, native persistence) is a recovery aid, not the normal access path. **Warm** data appears only in hybrid designs (e.g., native persistence where the dataset exceeds RAM, or HANA data tiering); **cold** data belongs in the durable database, warehouse, or object storage in front of which the in-memory store sits.
+
+Detailed per-database notes live in `<db>.md` files listed in `databases.md` (Redis and Valkey are documented in `../key-value/`).
+
 ## Typical scenarios
 
 - Caching and session storage

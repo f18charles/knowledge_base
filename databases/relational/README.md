@@ -9,6 +9,17 @@ Data is organized into **tables of rows and columns** with a fixed, declared sch
 - ERP/CRM and any business system with strict integrity rules
 - Any workload where multiple rows must change atomically
 
+## Types of records
+
+Relational databases hold **hot/warm transactional records** — the authoritative current state of a business system:
+
+- **Hot records** — current rows written and read on every request: orders, balances, users, inventory, sessions, permissions. They change in place and must be immediately consistent across rows.
+- **Warm records** — recent operational history still queried transactionally alongside current state (last months of orders, audit trails, outbox/workflow rows). Still joinable and ACID, but not the long-term archive.
+- **Cold analytical history is not their job** — long-retention raw events and statistical aggregates belong in a columnar store/warehouse (ClickHouse, Snowflake, BigQuery), fed from the relational source of truth.
+- **Semi-structured attributes** — JSON/JSONB/XML columns alongside relational rows for flexible metadata; the relational core remains the source of truth.
+
+Detailed per-database notes live in the `relational/<db>.md` files listed in [`databases.md`](./databases.md).
+
 ## Strengths
 
 - **Strong ACID guarantees** — atomicity, consistency, isolation, durability; the default when "all or nothing" matters.

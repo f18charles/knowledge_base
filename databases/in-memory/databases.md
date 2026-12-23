@@ -1,41 +1,25 @@
 # In-Memory Databases in Use
 
-Memory-resident stores and data grids. Key-value caches (Redis, Valkey) are covered in `databases/key-value/` but cross-referenced here because they are the most used in-memory stores.
+Index of in-memory stores and data grids. Key-value caches (Redis, Valkey) live in `databases/key-value/` but are cross-referenced here because they are the most used in-memory stores. Detailed notes for each database live in its own `<db>.md` file (linked below); Redis and Valkey notes are in [`../key-value/`](../key-value/databases.md).
 
-## Quick table
+## Index
 
-| Database | Type | Primary use | License / hosting | Status |
-|---|---|---|---|---|
-| Redis | In-memory KV/data structures | Cache, sessions, queues, pub/sub, rate limits | Source-available (RSALv2/SSPLv1) + AGPL option | Dominant in-memory store |
-| Valkey | Redis-compatible in-memory KV | Open-source Redis replacement | Open source (BSD-3) | Growing rapidly |
-| Memcached | In-memory KV cache | Simple distributed caching in front of DBs | Open source (BSD-3) | Ubiquitous legacy cache |
-| Hazelcast | In-memory data grid (IMDG) | Distributed caching, compute, state for Java apps | Open source + commercial | Established in JVM shops |
-| Apache Ignite | In-memory data grid / distributed DB | In-memory compute, caching, SQL over memory | Open source (Apache 2.0) | Established/niche |
-| SAP HANA | In-memory relational + analytics | Enterprise real-time ERP/analytics (SAP) | Commercial | Enterprise niche |
-| Oracle TimesTen | In-memory RDBMS | Ultra-low-latency telecom/finance, Oracle cache | Commercial | Legacy/niche |
-| Dragonfly | In-memory KV (Redis-compatible, modern) | High-throughput caching, Redis drop-in | Source-available/commercial + open | Emerging/growing |
-
-## Profiles
-
-**Redis** — the default in-memory data store: data structures, expiration, persistence (RDB/AOF), replication, Cluster, Sentinel, Streams, pub/sub, Lua/Functions. Used for caching, sessions, leaderboards, rate limiting, queues, and locks. Redis 8 is available under AGPLv3 in addition to RSALv2/SSPLv1. See `key-value/databases.md` for detail.
-
-**Valkey** — BSD-3 Linux Foundation fork of Redis 7.2, drop-in compatible and backed by major clouds; the open-source default when Redis's license is a blocker.
-
-**Memcached** — a simple, multi-threaded in-memory key-value cache (strings/blobs only) with LRU eviction and no persistence or clustering beyond client-side sharding. Still widely deployed as a read-through cache in front of MySQL/Postgres, but generally replaced by Redis/Valkey when richer features are needed.
-
-**Hazelcast** — an in-memory data grid for the JVM: distributed `IMap`/`ICache`/queues/locks, near-cache, compute via entry processors, and clustering. Used in Java enterprise apps for shared state and caching; commercial editions add persistence/security features.
-
-**Apache Ignite** — distributed in-memory database/data grid with SQL, key-value, compute grid, and persistence to disk (native persistence). Can act as an in-memory cache or a memory-first database; heavier operations than Redis.
-
-**SAP HANA** — an in-memory relational database with columnar and row engines plus advanced analytics, core to SAP S/4HANA and real-time ERP reporting. High cost, tightly coupled to SAP ecosystems.
-
-**Oracle TimesTen** — an in-memory relational database used for extreme low-latency OLTP (telecom, finance) and as a cache for Oracle Database. Legacy commercial niche.
-
-**Dragonfly** — a modern C++/multi-threaded Redis-compatible in-memory store aiming for much higher throughput per node and lower memory overhead. Growing as a drop-in cache alternative; younger ecosystem.
+| Database | Model/type | Records stored | Main reason to choose it | License / hosting | Status |
+|---|---|---|---|---|---|
+| [Redis](../key-value/redis.md) | In-memory key-value + data structures, optional persistence | Cache entries, sessions, counters, sorted-set leaderboards, streams, queues — hot/volatile | Default in-memory store for rich data structures plus persistence/replication/cluster | Source-available RSALv2/SSPLv1 (Redis 8 also AGPLv3); Redis Cloud managed | Dominant in-memory store |
+| [Valkey](../key-value/valkey.md) | Redis-compatible in-memory key-value + data structures | Same as Redis — hot/volatile cache, session, counter, queue records | Open-source drop-in Redis replacement without license restrictions | BSD-3 (Linux Foundation); self-managed and cloud-managed (AWS ElastiCache/MemoryDB, GCP, etc.) | Growing rapidly |
+| [Memcached](./memcached.md) | In-memory key-value cache (opaque blobs) | Key → byte-blob cache entries with TTL — hot, volatile, recomputable only | Simplest possible read-through cache with no data-structure overhead | BSD-3; self-managed / cloud cache services | Ubiquitous legacy cache |
+| [Hazelcast](./hazelcast.md) | JVM in-memory data grid (maps, caches, queues, compute) | Distributed map/cache entries, sessions, locks, queue items — hot, reloadable state | JVM data grid with embeddable shared in-memory state and co-located compute | Community Apache 2.0 + Hazelcast Community License; Enterprise commercial; Hazelcast Cloud | Established in JVM shops |
+| [Apache Ignite](./ignite.md) | In-memory data grid / memory-first distributed database (SQL + KV + compute) | Cache entries, SQL rows, compute tasks — hot working sets; optional disk persistence | Open-source grid combining caching, SQL, co-located compute, and native persistence | Apache 2.0; self-managed or GridGain commercial | Established / niche (Ignite 2 recommended; 3.x newer) |
+| [SAP HANA](./sap-hana.md) | In-memory relational RDBMS (column + row store) with analytics | Relational tables, ERP business documents, analytical views — hot/warm system of record | In-memory ERP and real-time analytics tied to SAP S/4HANA | Commercial (SAP); on-premise and SAP HANA Cloud | Enterprise niche (SAP-centric) |
+| [Oracle TimesTen](./timesten.md) | In-memory RDBMS (SQL/PLSQL) + Oracle cache | Relational rows/indexes, Oracle cache-group tables — hot latency-critical OLTP state | Ultra-low-latency Oracle-compatible OLTP and Oracle Database caching | Commercial (Oracle); self-managed | Legacy / niche |
+| [Dragonfly](./dragonfly.md) | In-memory key-value, Redis/Memcached-compatible, multi-threaded | Redis-model keys/values: cache entries, sessions, counters, leaderboards, streams — hot/volatile | Redis-compatible cache with much higher throughput and density per node | Source-available DSAL since v2.1 (free ≤100 vCPUs production); earlier BSL 1.1; Dragonfly Cloud | Emerging / growing |
 
 ## How to choose (short)
 
 - Default cache/session/data-structure store: **Redis** (or **Valkey** for open-source licensing).
 - Plain simple cache: **Memcached** if already operated; otherwise Redis/Valkey.
-- JVM data grid: **Hazelcast**; in-memory SQL/compute: **Apache Ignite**.
-- Enterprise SAP real-time ERP: **SAP HANA**; legacy low-latency RDBMS: **TimesTen**.
+- JVM data grid: **Hazelcast**; in-memory SQL/compute with optional native persistence: **Apache Ignite**.
+- High-throughput Redis-compatible cache: **Dragonfly** (check license and command compatibility).
+- Enterprise SAP real-time ERP/analytics: **SAP HANA**; legacy ultra-low-latency Oracle workloads: **TimesTen**.
+- In all cases, keep a durable database as the system of record and treat in-memory stores as the hot, recomputable tier unless persistence is explicitly designed for.

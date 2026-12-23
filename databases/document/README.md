@@ -2,6 +2,13 @@
 
 Data is stored as **JSON-like documents** (BSON/JSON/XML variants), each document a self-contained unit that can nest arrays and sub-objects. Schemas are flexible: different documents in the same collection can have different fields.
 
+## Types of records
+
+- **Mutable operational documents** — self-contained, schema-flexible entities updated in place: user profiles, catalogs, content items, orders, app state, configuration.
+- **Hot/warm role:** document stores hold the **live, current operational records** (the hot/warm working set) that the application reads and writes. They are not the historical/statistical analytics store.
+- **Pairing:** keep relational/transactional source-of-truth rows in a relational database and historical/statistical records (events, logs, telemetry history, aggregates) in a columnar engine; copy data out of the document store via CDC/export for analytics.
+- **Detailed per-database notes** live in `<db>.md` files (e.g. `mongodb.md`, `couchbase.md`, `couchdb.md`, `firestore.md`, `documentdb.md`, `ravendb.md`, `ferretdb.md`) linked from `databases.md`.
+
 ## Typical scenarios
 
 - Content management systems and catalogs
